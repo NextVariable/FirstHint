@@ -28,7 +28,7 @@ Vantage 面向创业者、产品经理、商业化负责人、咨询顾问和研
 需要 Python 3.10+，以及支持网页搜索、推理和交互式终端的智能体。以 Codex 为例，在尚未占用的技能目录中安装：
 
 ```sh
-git clone --branch release/vantage-1.0-beta --depth 1 \
+git clone --branch main --depth 1 \
   https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
 cd ~/.codex/skills/vantage
 python3 -m venv .venv
@@ -37,7 +37,9 @@ python3 -m venv .venv
 .venv/bin/vantage doctor
 ```
 
-版本应输出 `1.0.0b1`；若是其他版本，说明仍在旧分支或旧安装上。然后让智能体使用 Vantage。请保留完整仓库，单独复制 `SKILL.md` 无法运行。Windows 请使用 `.venv\Scripts\python.exe`。检查命令确认本地配置是否就绪，来源当下是否可访问则以实际研究为准。
+默认从 `main` 安装。若需复现 [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1)，在另一个空目录中安装并将命令中的 `--branch main` 换成 `--branch v1.0.0b1`。
+
+然后让智能体使用 Vantage。请保留完整仓库，单独复制 `SKILL.md` 无法运行。Windows 请使用 `.venv\Scripts\python.exe`。检查命令确认本地配置是否就绪，来源当下是否可访问则以实际研究为准。
 
 直接使用 `vantage` 时默认启用自适应研究，最多运行三轮。命令行仍需宿主
 提供结构化模型，例如通过 `--model sourceglint.host_stdio:build_model` 交互。

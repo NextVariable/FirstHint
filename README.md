@@ -28,7 +28,7 @@ After installation, ask your agent:
 Requires Python 3.10+ and an agent with web search, reasoning and an interactive terminal. For Codex, use an unused Skill directory:
 
 ```sh
-git clone --branch release/vantage-1.0-beta --depth 1 \
+git clone --branch main --depth 1 \
   https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
 cd ~/.codex/skills/vantage
 python3 -m venv .venv
@@ -37,8 +37,9 @@ python3 -m venv .venv
 .venv/bin/vantage doctor
 ```
 
-The version must print `1.0.0b1`; if it prints another version you are on a
-different branch or an older install. Then ask your agent to use Vantage. Keep the complete repository; `SKILL.md` alone is insufficient. On Windows, use `.venv\Scripts\python.exe`. The doctor command checks local readiness; actual research determines source availability.
+Use `main` for the latest workflow. To reproduce [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1), replace `--branch main` with `--branch v1.0.0b1` and choose a separate empty directory.
+
+Then ask your agent to use Vantage. Keep the complete repository; `SKILL.md` alone is insufficient. On Windows, use `.venv\Scripts\python.exe`. The doctor command checks local readiness; actual research determines source availability.
 
 For direct use, `vantage` defaults to adaptive research with a three-round
 cap. The CLI requires a structured host model, for example
