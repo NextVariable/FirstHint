@@ -1,59 +1,56 @@
 # Vantage
 
-**按需情报与机会发现 Skill（On-Demand Intelligence & Opportunity Discovery Skill）**
+**市场情报与机会发现 Agent Skill**
 
-[English](README.md) · [真实样例](docs/examples/2026-10-04/README.md) · [文档导航](docs/README.md)
+[English](README.md) · [研究案例](docs/README.md) · [Skill 工作方式](SKILL.md)
 
-Vantage 面向创业者、产品经理、商业化负责人、咨询顾问和研究人员。你主动提出研究问题，它在可用平台上查找近期的行业变化、用户需求和竞争信号。默认研究最近 30 天，时间窗口可调整。
+提出一个具体的市场问题。Vantage 会主动跨平台寻找行业变化、用户亲历和竞品动态，把重要发现和原始出处放在一起，说明哪些判断还缺证据。需要探索产品机会时，再让它提出能被验证或推翻的假设。
 
-只想弄懂某条原文时，贴出片段或原始链接即可。它会解释这条材料能证明什么、还缺什么，不启动新一轮全平台研究。
+面向创业者、产品经理、产品营销经理、GTM 团队、咨询顾问和商业研究人员。默认按需研究最近 30 天，也可以指定日期、地区、语言或平台。
 
-需要跨平台研究时，Skill 会先拆出子问题，检索并检查保留的证据。重要缺口或线索值得核实时，最多追加两轮。最终交付带日期和原始链接的报告，以及可重复使用的证据文件。机会假设和产品或 GTM 建议只在明确请求时输出。
+> $vantage 日本用户用 AI 会议助手做完纪要后，还会手动核对哪些内容？查最近 60 天的日文原帖，也找找几乎不用返工的例子。
 
-## 可以研究什么
+### 一条实际发现
 
-| 用途 | 示例问题 |
+在[日本市场研究](docs/examples/beta-final-2026-11-24/demand.md)中，一位作者会回听录音或对照资料，检查工具对数字的解读。另一位作者说，部门内部纪要几乎不需要手改。两种体验可以同时成立。**用户会在哪些细节上回听原音？** 这值得继续追问。已保留的四条记录还不足以判断这种需求有多普遍。
+
+以上根据 2026 年 11 月 Beta 研究记录整理。[数字核对原文](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [较少返工的反例](https://note.com/shikigami_hr/n/n3ad70648994c)
+
+| 还可以问什么 | 研究重点 |
 | --- | --- |
-| 产品需求与反馈 | AI 会议助手的用户最近在夸什么、抱怨什么？有哪些反复出现的需求？ |
-| 市场与竞品研究 | 最近日本 AI 会议助手市场有哪些竞品和变化？日本用户在讨论什么？ |
-| 行业动态 | 最近 AI 视频领域出现了哪些新工具、技术进展和实际玩法？ |
-| 机会发现 | 哪些未满足的需求值得提出机会假设？怎么验证或推翻？ |
+| [行业研究](docs/examples/beta-final-2026-11-24/industry.md) · 编程智能体最近有哪些变化？ | 区分功能预览、正式发布和真实采用。 |
+| [竞争情报](docs/examples/beta-final-2026-11-24/competition.md) · Cursor 与 Copilot 分别更新了什么？ | 对齐维度，标出哪一方缺少一手反馈。 |
+| [机会发现](docs/examples/beta-final-2026-11-24/opportunity.md) · API 没返回行动项，值得做产品吗？ | 先排查现有配置能否解决，再看有没有独立用户需求。 |
 
-安装后，直接告诉智能体：
+## 开始使用
 
-> 用 Vantage 研究最近30天 AI 视频领域的新工具和用户反馈，保留日期、原始链接和反例。
-
-## 安装
-
-需要 Python 3.10+，以及支持网页搜索、推理和交互式终端的智能体。以 Codex 为例，在尚未占用的技能目录中安装：
+以 Codex 为例，在未占用的技能目录中保留完整仓库，方便后续按需调用工具。
 
 ```sh
 git clone --branch main --depth 1 \
   https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
+```
+
+在对话里调用 `$vantage`。核对现有材料可以直接贴原文。新研究需要智能体具备搜索与读取网页的能力。日常研究无需先安装 Python 依赖。
+
+- **核对材料**　给出原文和截止时间，检查更正、重复披露、独立事件和数据口径。要求只看所给材料时，不扩大检索范围。
+- **跨平台调研**　按问题和当地语言选择来源，先回答，再列日期、原始链接、反例与证据缺口。默认按发现组织，按需分平台对照。
+- **探索机会**　明确要求后，才进一步梳理用户、痛点、替代做法、验证方法和推翻条件。产品或 GTM 建议也需单独提出。
+
+## 按需使用连接器与证据导出
+
+需要指定连接器、全新 JSONL 证据账本或单独核验引文时，可以直接提出。特定连接器能补足关键缺口时，Skill 也可按需使用。[交互流程](references/host-protocol.md)需要 Python 3.10+、交互式终端与能处理结构化请求的智能体。
+
+```sh
 cd ~/.codex/skills/vantage
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/python -c "import sourceglint; print(sourceglint.__version__)"
 .venv/bin/vantage doctor
 ```
 
-默认从 `main` 安装。若需复现 [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1)，在另一个空目录中安装并将命令中的 `--branch main` 换成 `--branch v1.0.0b1`。
+Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\vantage.exe`。doctor 只检查本地准备情况。[混合配置](config/sources-hybrid.yaml)包含 GitHub、Reddit、Hacker News、YouTube、Qiita 和宿主网页搜索。实际覆盖受权限、限流、语言和样本影响，以当次访问记录为准。
 
-然后让智能体使用 Vantage。请保留完整仓库，单独复制 `SKILL.md` 无法运行。Windows 请使用 `.venv\Scripts\python.exe`。检查命令确认本地配置是否就绪，来源当下是否可访问则以实际研究为准。
-
-直接使用 `vantage` 时默认启用自适应研究，最多运行三轮。命令行仍需宿主
-提供结构化模型，例如通过 `--model sourceglint.host_stdio:build_model` 交互。
-用 `--window DAYS` 或 `--start-date` 和 `--end-date` 设置时间窗，后者包含首尾 UTC 日期。
-原 `sourceglint` 命令和 Python 导入路径继续可用。
-[四种使用示例与真实宿主记录](docs/examples/vantage-1.0.md)列出了完整提示词和输出边界。
-
-## 输出与覆盖范围
-
-你会得到带来源的报告，以及保存链接、日期和原文节选的证据文件。报告区分厂商陈述、用户体验与推断，保留反例，并说明未访问到的来源或材料不足的地方。
-
-默认从 GitHub、Reddit、Hacker News、YouTube、Qiita 和智能体网页搜索中选择相关路径，并在可用时补充讨论、评论或字幕。每次检索的来源随问题和可访问性变化。Skill 默认使用公开来源。直接调用 CLI 时可另行配置需凭据的来源，智能体自身的使用额度仍适用。
-
-检索是有限采样，覆盖受访问权限、限流、语言和主题影响。报告生成成功不代表信息已全部覆盖，也不能直接证明市场需求。目前不支持历史窗口增长比较、实时监控、新闻聚合或定时推送。直接调用旧 CLI 或 Python API 默认维持单轮，可分别用 `--adaptive` 或 `adaptive=True` 启用自适应模式。
+`vantage` 命令默认自适应检索，最多三轮。旧 `sourceglint` 命令和 Python API 保留单轮默认值。见[调用示例](docs/examples/vantage-1.0.md)。以下状态只适用于完整流程。宿主直接研究不会自动生成账本或获得独立语义校验标记。
 
 ### 状态与可信度
 
@@ -63,16 +60,8 @@ python3 -m venv .venv
 - JSON 同时提供 `execution_status` 和兼容字段 `status`。每条事实性发现附带证据支持状态：`supported`（引文可在所引来源中逐字定位）、`verified`（另经宿主语义支持校验）、`partial`（只能支持部分陈述）、`vendor_only`（仅有厂商材料支持）或 `unverified`（无法确认）。合法但无关的引用、拼接引文和厂商自称的“独立测试”都会被拒绝，不会被标为已验证事实。
 - 行业、需求与竞争研究是基础能力；机会发现和产品建议只在明确请求时生成。
 
-## 进一步了解
+## 版本和文档
 
-- [Beta 候选验收与四类真实研究](docs/beta-final-closure.md)
-- [真实研究样例](docs/examples/2026-10-04/README.md)
-- [来源访问](docs/source-access-matrix.md)与[降级方式](docs/source-fallback-playbook.md)
-- [智能体集成与证据导出](references/host-protocol.md)
-- [1.0 发布验收与真实宿主基准](docs/rc-release-readiness.md)
-- [1.0 开发审计](docs/vantage-1.0.md)
-- [自适应研究基线与回放](docs/adaptive-research.md)
-- [验证记录](docs/validation.md)
-- [仓库目录说明](docs/repository-guide.md)与[参与开发](CONTRIBUTING.md)
+当前 Skill 使用 `main`。复现 [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1) 时，把安装命令改成 `--branch v1.0.0b1` 并使用另一个空目录。Python 包版本无法区分 Skill 的每次修订，复测时请用 `git rev-parse HEAD` 记录提交。
 
-采用 [MIT 许可](LICENSE)。
+[文档与历史档案](docs/README.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可](LICENSE)

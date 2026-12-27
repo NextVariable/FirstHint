@@ -1,60 +1,56 @@
 # Vantage
 
-**On-Demand Intelligence & Opportunity Discovery Skill**
+**Market Intelligence & Opportunity Discovery Agent Skill**
 
-[简体中文](README.zh-CN.md) · [Examples](docs/examples/2026-10-04/README.md) · [Documentation](docs/README.md)
+[简体中文](README.zh-CN.md) · [Research cases](docs/README.md) · [How the Skill works](SKILL.md)
 
-Vantage helps founders, product managers, commercialization teams, consultants and researchers investigate industry changes, user needs and competitive signals across available platforms. Start by asking a research question. The default window is 30 days and can be adjusted.
+Ask a market question. Vantage looks for recent changes, firsthand user experiences and competitive signals across relevant platforms. It links findings to dated originals and shows where the evidence runs out. Ask explicitly to turn a finding into a testable product opportunity.
 
-For a question about one passage, provide the excerpt or original link. The Skill can explain it directly without starting a new research run.
+Built for founders, product managers, product marketers, GTM teams, consultants and business researchers. Research is on demand. The default window is 30 days. Specify another range, language, market or set of sources in your question.
 
-For cross-platform research, the Skill plans subquestions before searching, checks retained evidence against them, and can run up to two targeted rounds for material gaps or corroboration. It deduplicates dated evidence and delivers a cited brief and reusable evidence file. Opportunity hypotheses and product or GTM recommendations are opt-in.
+> $vantage What do Japanese users of AI meeting assistants still check manually? Search Japanese sources from the past 60 days. Include a workflow that went well.
 
-## What you can research
+### What a finding looks like
 
-| Purpose | Example question |
+In a [recorded Japan study](docs/examples/beta-final-2026-11-24/demand.md), one author checked how numbers were interpreted against the recording or other materials. Another reported barely editing internal meeting notes. These accounts suggest a follow-up question about **which details people recheck**. Four retained records could not establish how common the problem was.
+
+This is an edited summary of the November 2026 Beta run. [Read the account](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [See the counterexample](https://note.com/shikigami_hr/n/n3ad70648994c)
+
+| Question to try | What to look for |
 | --- | --- |
-| Product discovery | What are users praising or complaining about in AI meeting assistants? Which needs recur? |
-| Market research | What changed in Japan's AI meeting assistant market, and what are Japanese users discussing? |
-| Industry changes | Which AI video tools, technical developments and practical workflows appeared recently? |
-| Opportunity discovery | Which unmet needs suggest a testable opportunity, and what would disconfirm it? |
+| [Industry](docs/examples/beta-final-2026-11-24/industry.md) · What changed in coding agents? | Separate releases and previews from measured adoption. |
+| [Competition](docs/examples/beta-final-2026-11-24/competition.md) · How did Cursor and Copilot change? | Compare the same dimensions. Leave missing firsthand feedback visible. |
+| [Opportunity](docs/examples/beta-final-2026-11-24/opportunity.md) · Is a missing API field an unmet need? | Check the configuration first. Ask what would disprove the hypothesis. |
 
-After installation, ask your agent:
+## Get started
 
-> Use Vantage to research AI video tools and user feedback from the last 30 days. Keep dates, original links and counterexamples.
-
-## Install
-
-Requires Python 3.10+ and an agent with web search, reasoning and an interactive terminal. For Codex, use an unused Skill directory:
+For Codex, clone into an unused Skill directory. Keep the full checkout to make optional tools available.
 
 ```sh
 git clone --branch main --depth 1 \
   https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
+```
+
+Ask your agent to use `$vantage`. Supply material for a bounded check or use a host with search and page access for discovery. Ordinary research needs no Python setup.
+
+- **Check a claim** — paste the sources and specify a cutoff. The Skill checks corrections, independent events and metric definitions within scope.
+- **Investigate a topic** — the host searches relevant platforms, including local-language originals. Expect an answer grouped by finding, with dates, links, counterexamples and gaps. Request a platform breakdown if useful.
+- **Explore opportunities** — ask for the user, obstacle, workaround and a test that could rule out the idea. Product or GTM advice is a separate opt-in.
+
+## Optional connectors and evidence exports
+
+Request a fresh JSONL ledger, specific connector or separate claim check when you need one. The Skill may also use a connector to close a specific evidence gap. The [interactive workflow](references/host-protocol.md) requires Python 3.10+, terminal access and a host that answers structured requests.
+
+```sh
 cd ~/.codex/skills/vantage
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/python -c "import sourceglint; print(sourceglint.__version__)"
 .venv/bin/vantage doctor
 ```
 
-Use `main` for the latest workflow. To reproduce [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1), replace `--branch main` with `--branch v1.0.0b1` and choose a separate empty directory.
+On Windows use `.venv\Scripts\python.exe` and `.venv\Scripts\vantage.exe`. Doctor checks local readiness. The [hybrid profile](config/sources-hybrid.yaml) offers GitHub, Reddit, Hacker News, YouTube, Qiita and host search. A configured route may be unavailable. Only report actual access. Host limits, language and sampling affect coverage.
 
-Then ask your agent to use Vantage. Keep the complete repository; `SKILL.md` alone is insufficient. On Windows, use `.venv\Scripts\python.exe`. The doctor command checks local readiness; actual research determines source availability.
-
-For direct use, `vantage` defaults to adaptive research with a three-round
-cap. The CLI requires a structured host model, for example
-`--model sourceglint.host_stdio:build_model` with a host answering its JSON
-requests. Use `--window DAYS` or inclusive UTC `--start-date` and `--end-date`.
-The legacy `sourceglint` executable and Python import remain available.
-See [four worked prompts and a recorded run](docs/examples/vantage-1.0.md).
-
-## Results and coverage
-
-You receive a cited report and an evidence file containing links, dates and source excerpts. Reports distinguish maker claims, user experiences and interpretations, retain counterexamples, and disclose missing sources or thin evidence.
-
-The default Skill selects relevant routes from a hybrid profile with GitHub, Reddit, Hacker News, YouTube, Qiita and agent web search. A run need not query every route. Discussion, comment and caption enrichment is attempted where available. The Skill uses public sources by default. Credentialed routes can be configured for direct CLI use. Host usage limits still apply.
-
-Research is bounded sampling. Coverage depends on access, rate limits, language and topic. A completed report does not establish complete platform coverage or prove market demand. Historical-window growth comparison, continuous monitoring, news aggregation and scheduled delivery are outside this workflow. Raw CLI/API calls keep single-pass retrieval unless invoked with `--adaptive` or `adaptive=True`.
+The `vantage` CLI uses adaptive research with up to three rounds. The legacy `sourceglint` CLI and Python API retain single-pass defaults. See [worked requests](docs/examples/vantage-1.0.md). The statuses below apply only to pipeline results. Host-only briefs have no automatic ledger or independent semantic check.
 
 ### Status and trust
 
@@ -64,16 +60,8 @@ Research is bounded sampling. Coverage depends on access, rate limits, language 
 - The JSON makes `execution_status` explicit while preserving the legacy `status`. Each factual finding carries an evidence support state: `supported` (the quote occurs verbatim in the cited item), `verified` (additionally passed the separate semantic check), `partial` (only part of the statement is quoted), `vendor_only` (only vendor material supports it) or `unverified` (support could not be established). A valid but unrelated evidence id, a stitched quotation, or a vendor claim of independent testing is rejected — never promoted to a verified fact.
 - Industry, demand and competitive research are the core. Opportunity hypotheses and product recommendations are generated only when explicitly requested.
 
-## More
+## Versions and documentation
 
-- [Beta candidate acceptance and four research cases](docs/beta-final-closure.md)
-- [Recorded research examples](docs/examples/2026-10-04/README.md)
-- [Source access](docs/source-access-matrix.md) and [fallbacks](docs/source-fallback-playbook.md)
-- [Agent integration and evidence exports](references/host-protocol.md)
-- [1.0 release readiness and live benchmark](docs/rc-release-readiness.md)
-- [1.0 development audit](docs/vantage-1.0.md)
-- [Adaptive research baseline and replay](docs/adaptive-research.md)
-- [Validation records](docs/validation.md)
-- [Repository guide](docs/repository-guide.md) and [contributing](CONTRIBUTING.md)
+Use `main` for the current Skill. To reproduce [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1), substitute `--branch v1.0.0b1` in a separate directory. The Python version alone does not identify the Skill revision. Record the commit with `git rev-parse HEAD`.
 
-Licensed under [MIT](LICENSE).
+[Documentation and archive](docs/README.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -1,4 +1,4 @@
 interface:
   display_name: "Vantage"
-  short_description: "近期研究与原始证据 · Recent research with dated evidence"
-  default_prompt: "使用 $vantage 研究我的主题近期出现的工具、讨论和用户需求。Use $vantage to research recent tools, discussions and user needs about my topic."
+  short_description: "市场情报与机会发现 · Market intelligence & opportunity discovery"
+  default_prompt: "用 $vantage 跨平台研究我关注的市场近 30 天有哪些重要变化，区分厂商发布、真实用户反馈和仍缺证据的判断，附原文和日期。"
