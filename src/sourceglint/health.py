@@ -54,15 +54,15 @@ def build_report() -> dict:
     }
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="sourceglint doctor", description=__doc__)
+def main(argv: Sequence[str] | None = None, *, prog: str = "sourceglint") -> int:
+    parser = argparse.ArgumentParser(prog=f"{prog} doctor", description=__doc__)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     report = build_report()
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
-        print("Vantage capability check (offline)")
+        print("FirstHint capability check (offline)")
         for item in report["sources"]:
             detail = ", ".join(item["missing_credentials"])
             if item["state"] == "MISSING_TOOL":

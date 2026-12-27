@@ -1,14 +1,18 @@
-# Vantage
+# FirstHint
 
-**Market Intelligence & Opportunity Discovery Agent Skill**
+**AI Market Intelligence & Opportunity Discovery Skill**
+
+> Spot the signals. Discover the opportunities.
 
 [简体中文](README.zh-CN.md) · [See a brief](docs/examples/host-research.md) · [Research cases](docs/README.md) · [How the Skill works](SKILL.md)
 
-Ask a market question. Vantage looks for recent changes, firsthand user experiences and competitive signals across relevant platforms. It links findings to dated originals and shows where the evidence runs out. Ask explicitly to turn a finding into a testable product opportunity.
+Ask a market question. FirstHint looks for recent changes, firsthand user experiences and competitive signals across relevant platforms. It links findings to dated originals and shows where the evidence runs out. Ask explicitly to turn a finding into a testable product opportunity.
 
 Built for founders, product managers, product marketers, GTM teams, consultants and business researchers. Research is on demand. The default window is 30 days. Specify another range, language, market or set of sources in your question.
 
-> $vantage What do Japanese users of AI meeting assistants still check manually? Search Japanese sources from the past 60 days. Include a workflow that went well.
+Formerly Vantage. Invoke the updated Skill with `$firsthint`. When upgrading, rename the Skill directory to `firsthint` and recreate any virtual environment there. The `vantage` CLI and `sourceglint` Python package remain supported.
+
+> $firsthint What do Japanese users of AI meeting assistants still check manually? Search Japanese sources from the past 60 days. Include a workflow that went well.
 
 ### What a finding looks like
 
@@ -30,10 +34,10 @@ For Codex, clone into an unused Skill directory. Keep the full checkout to make 
 
 ```sh
 git clone --branch main --depth 1 \
-  https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
+  https://github.com/NextVariable/Vantage.git ~/.codex/skills/firsthint
 ```
 
-Ask your agent to use `$vantage`. Supply material for a bounded check or use a host with search and page access for discovery. Ordinary research needs no Python setup.
+Ask your agent to use `$firsthint`. Supply material for a bounded check or use a host with search and page access for discovery. Ordinary research needs no Python setup.
 
 - **Check a claim** — paste the sources and specify a cutoff. The Skill checks corrections, independent events and metric definitions within scope.
 - **Investigate a topic** — the host searches relevant platforms, including local-language originals. Expect an answer grouped by finding, with dates, links, counterexamples and gaps. Request a platform breakdown if useful.
@@ -44,15 +48,15 @@ Ask your agent to use `$vantage`. Supply material for a bounded check or use a h
 Request a fresh JSONL ledger, specific connector or separate claim check when you need one. The Skill may also use a connector to close a specific evidence gap. The [interactive workflow](references/host-protocol.md) requires Python 3.10+, terminal access and a host that answers structured requests.
 
 ```sh
-cd ~/.codex/skills/vantage
+cd ~/.codex/skills/firsthint
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/vantage doctor
+.venv/bin/firsthint doctor
 ```
 
-On Windows use `.venv\Scripts\python.exe` and `.venv\Scripts\vantage.exe`. Doctor checks local readiness. The [hybrid profile](config/sources-hybrid.yaml) offers GitHub, Reddit, Hacker News, YouTube, Qiita and host search. A configured route may be unavailable. Only report actual access. Host limits, language and sampling affect coverage.
+On Windows use `.venv\Scripts\python.exe` and `.venv\Scripts\firsthint.exe`. Doctor checks local readiness. The [hybrid profile](config/sources-hybrid.yaml) offers GitHub, Reddit, Hacker News, YouTube, Qiita and host search. A configured route may be unavailable. Only report actual access. Host limits, language and sampling affect coverage.
 
-The `vantage` CLI uses adaptive research with up to three rounds. The legacy `sourceglint` CLI and Python API retain single-pass defaults. See [worked requests](docs/examples/vantage-1.0.md). The statuses below apply only to pipeline results. Host-only briefs have no automatic ledger or independent semantic check.
+The `firsthint` CLI uses adaptive research with up to three rounds. The legacy `sourceglint` CLI and Python API retain single-pass defaults. See [worked requests](docs/examples/vantage-1.0.md). The statuses below apply only to pipeline results. Host-only briefs have no automatic ledger or independent semantic check.
 
 <details>
 <summary>How to interpret pipeline results</summary>

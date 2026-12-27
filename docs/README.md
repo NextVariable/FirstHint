@@ -1,4 +1,4 @@
-# Vantage 文档 · Documentation
+# FirstHint｜苗头 · 文档 · Documentation
 
 [中文入门](../README.zh-CN.md) · [English](../README.md) · [Skill](../SKILL.md) · [变更记录 / Changelog](../CHANGELOG.md)
 

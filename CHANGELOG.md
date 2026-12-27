@@ -2,7 +2,10 @@
 
 Python 3.10 compatibility is exercised by the public CI matrix; recommendation ID construction avoids syntax that requires Python 3.12.
 
-## Unreleased — Agent Skill on main
+## Unreleased — FirstHint (苗头) on main
+
+- Rename the Vantage Skill to `firsthint`. Add the `firsthint` command alongside
+  `vantage` and `sourceglint`. The Python import and historical releases stay unchanged.
 
 - Research market changes, user needs and competitors with host tools by default.
   Keep supplied-source checks scoped and opportunity hypotheses opt-in.

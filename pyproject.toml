@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sourceglint"
 version = "1.0.0b1"
-description = "On-demand cross-platform intelligence and opportunity discovery using dated, traceable evidence"
+description = "FirstHint — AI market intelligence and opportunity discovery using dated, traceable evidence"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -26,6 +26,7 @@ dev = [
 ]
 
 [project.scripts]
+firsthint = "sourceglint.cli:firsthint_main"
 vantage = "sourceglint.cli:vantage_main"
 sourceglint = "sourceglint.cli:main"
 

@@ -153,7 +153,7 @@ def write_provenance(target, state, args, case, result, usage_log):
 
 
 def host_prompt(case, web_budget):
-    return f"""You are the actual Codex Host driving one Vantage Skill benchmark.
+    return f"""You are the actual Codex Host driving one FirstHint Skill benchmark.
 The user's public research question is {json.dumps(case['question'], ensure_ascii=False)}.
 The engine is already running. Work only inside this run folder. Do not read
 other runs, repository instructions, credentials or personal files. Do not
@@ -245,7 +245,7 @@ def run_case(case, args, state):
     if args.legacy:
         cmd = [args.python, "-m", "sourceglint", "--adaptive"]
     else:
-        cmd = [args.python, "-c", "from sourceglint.cli import vantage_main; raise SystemExit(vantage_main())"]
+        cmd = [args.python, "-c", "from sourceglint.cli import firsthint_main; raise SystemExit(firsthint_main())"]
     cmd += [case["question"], "--market", case["market"], "--window", str(case["days"]),
             "--mode", case["mode"], "--language", case["language"], "--as-of", args.as_of,
             "--max-rounds", str(args.max_rounds), "--research-timeout", str(args.seconds - 55),

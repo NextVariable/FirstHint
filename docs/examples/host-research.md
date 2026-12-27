@@ -1,6 +1,6 @@
 # 宿主研究示例 · Research with the host
 
-这三道题使用同一份 [Vantage 指引](../../SKILL.md)，各在独立会话中执行一次，用户洞察另有一次追问。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
+这三道题使用同一份 [FirstHint 指引](../../SKILL.md)，各在独立会话中执行一次，用户洞察另有一次追问。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
 
 Three edited examples of the host workflow, each tried once, with one opportunity follow-up. The first two required public web research. None used the Python pipeline. These cases illustrate the output and its limits.
 

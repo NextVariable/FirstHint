@@ -7,7 +7,7 @@ Read this before operating the interactive bridge. The host supplies actual retr
 Locate this Skill's complete repository. It needs Python 3.10+, a host with
 search/fetch and interactive terminal tools, and the host's own reasoning.
 If `.venv` is absent, create it with `python3 -m venv .venv`. Install or refresh
-with `.venv/bin/python -m pip install -e .` if the `vantage` command is missing. On Windows use `.venv\Scripts\python.exe`.
+with `.venv/bin/python -m pip install -e .` if the `firsthint` command is missing. On Windows use `.venv\Scripts\python.exe`.
 Run `.venv/bin/python -m sourceglint doctor` to inspect optional direct-source
 requirements. An offline readiness check does not verify current live access.
 
@@ -25,7 +25,7 @@ Do not treat a shared word or an automated coding signature as product feedback.
 Run from the Skill folder in an interactive terminal:
 
 ```sh
-.venv/bin/vantage 'USER QUERY' \
+.venv/bin/firsthint 'USER QUERY' \
   --model sourceglint.host_stdio:build_model \
   --public-sources-only --host-sources-stdio --registry config/sources-hybrid.yaml \
   --ledger runs/research-unique-name/evidence.jsonl --no-opportunities --json
@@ -46,7 +46,7 @@ Review its scope and authorization before switching. Keep `--public-sources-only
 unless the user explicitly authorizes credentialed routes. Do not import browser cookies or activate paid providers without
 authorization. Try at most one compliant alternate route after a source failure.
 
-Windows can invoke `vantage.exe` in the virtual environment’s `Scripts` directory.
+Windows can invoke `firsthint.exe` in the virtual environment’s `Scripts` directory.
 
 ## Request and response rules
 
@@ -100,7 +100,7 @@ routed targets. For `opportunity_hypotheses`, return a measurable test and a
 disconfirming observation for each proposed hypothesis, grounded in supplied
 insight IDs. Return no hypotheses when support is too thin.
 
-The `vantage` command enables adaptive research by default. It may propose
+The `firsthint` command enables adaptive research by default. It may propose
 verification or an emerging lead from already assessed evidence. Mark these
 as high expected gain and cite the relevant lead IDs. If an exchange has
 `remaining_seconds`, respect that time budget. On a correlated stream a late

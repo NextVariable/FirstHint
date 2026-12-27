@@ -1,14 +1,18 @@
-# Vantage
+# FirstHint｜苗头
 
-**市场情报与机会发现 Agent Skill**
+**AI 市场情报与机会发现 Skill**
+
+> 在趋势形成之前，看见机会的苗头。
 
 [English](README.md) · [简报示例](docs/examples/host-research.md) · [研究案例](docs/README.md) · [Skill 工作方式](SKILL.md)
 
-提出一个具体的市场问题。Vantage 会主动跨平台寻找行业变化、用户亲历和竞品动态，把重要发现和原始出处放在一起，说明哪些判断还缺证据。需要探索产品机会时，再让它提出能被验证或推翻的假设。
+FirstHint 围绕你提出的问题，跨平台、跨语言查找市场变化、用户亲历和竞品动态。每项重要发现都附原始出处和日期，并指出反例与证据缺口。想探索商业机会时，可以继续追问哪些假设值得验证、什么结果会推翻它。
 
 面向创业者、产品经理、产品营销经理、GTM 团队、咨询顾问和商业研究人员。默认按需研究最近 30 天，也可以指定日期、地区、语言或平台。
 
-> $vantage 日本用户用 AI 会议助手做完纪要后，还会手动核对哪些内容？查最近 60 天的日文原帖，也找找几乎不用返工的例子。
+原名 Vantage。新安装使用 `$firsthint`。已有用户更新后请将 Skill 目录改为 `firsthint`，如使用虚拟环境请重新创建并安装。旧版 `vantage` 命令和 `sourceglint` Python 包继续可用。
+
+> $firsthint 日本用户用 AI 会议助手做完纪要后，还会手动核对哪些内容？查最近 60 天的日文原帖，也找找几乎不用返工的例子。
 
 ### 从用户原文到研究发现
 
@@ -30,10 +34,10 @@
 
 ```sh
 git clone --branch main --depth 1 \
-  https://github.com/NextVariable/Vantage.git ~/.codex/skills/vantage
+  https://github.com/NextVariable/Vantage.git ~/.codex/skills/firsthint
 ```
 
-在对话里调用 `$vantage`。核对现有材料可以直接贴原文。新研究需要智能体具备搜索与读取网页的能力。日常研究无需先安装 Python 依赖。
+在对话里调用 `$firsthint`。核对现有材料可以直接贴原文。新研究需要智能体具备搜索与读取网页的能力。日常研究无需先安装 Python 依赖。
 
 - **核对材料**　给出原文和截止时间，检查更正、重复披露、独立事件和数据口径。要求只看所给材料时，不扩大检索范围。
 - **跨平台调研**　按问题和当地语言选择来源，先回答，再列日期、原始链接、反例与证据缺口。默认按发现组织，按需分平台对照。
@@ -44,15 +48,15 @@ git clone --branch main --depth 1 \
 需要指定连接器、全新 JSONL 证据账本或单独核验引文时，可以直接提出。特定连接器能补足关键缺口时，Skill 也可按需使用。[交互流程](references/host-protocol.md)需要 Python 3.10+、交互式终端与能处理结构化请求的智能体。
 
 ```sh
-cd ~/.codex/skills/vantage
+cd ~/.codex/skills/firsthint
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/vantage doctor
+.venv/bin/firsthint doctor
 ```
 
-Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\vantage.exe`。doctor 只检查本地准备情况。[混合配置](config/sources-hybrid.yaml)包含 GitHub、Reddit、Hacker News、YouTube、Qiita 和宿主网页搜索。实际覆盖受权限、限流、语言和样本影响，以当次访问记录为准。
+Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\firsthint.exe`。doctor 只检查本地准备情况。[混合配置](config/sources-hybrid.yaml)包含 GitHub、Reddit、Hacker News、YouTube、Qiita 和宿主网页搜索。实际覆盖受权限、限流、语言和样本影响，以当次访问记录为准。
 
-`vantage` 命令默认自适应检索，最多三轮。旧 `sourceglint` 命令和 Python API 保留单轮默认值。见[调用示例](docs/examples/vantage-1.0.md)。以下状态只适用于完整流程。宿主直接研究不会自动生成账本或获得独立语义校验标记。
+`firsthint` 命令默认自适应检索，最多三轮。旧 `sourceglint` 命令和 Python API 保留单轮默认值。见[调用示例](docs/examples/vantage-1.0.md)。以下状态只适用于完整流程。宿主直接研究不会自动生成账本或获得独立语义校验标记。
 
 <details>
 <summary>如何解读完整流程的状态和可信度</summary>

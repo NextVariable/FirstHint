@@ -1,8 +1,8 @@
 # 架构与目录职责
 
-Vantage 采用[智能体技能规范](https://agentskills.io/specification)中的渐进加载方式：`SKILL.md` 定义入口，`references/` 提供按需读取的协议，`scripts/` 提供可执行工具。Python 运行时独立放在 `src/`，避免把完整工程实现塞进技能说明。
+FirstHint 采用[智能体技能规范](https://agentskills.io/specification)中的渐进加载方式：`SKILL.md` 定义入口，`references/` 提供按需读取的协议，`scripts/` 提供可执行工具。Python 运行时独立放在 `src/`，避免把完整工程实现塞进技能说明。
 
-普通研究由宿主按 Skill 指引检索、核对与综合。只分析给定材料时不发起外部检索。需要专用连接器、可复现的账本或额外校验时，才按[交互协议](../references/host-protocol.md)调用下述 Python 流程。只有该流程产生引擎的状态字段与证据支持标签。`vantage` 命令仍启用[自适应研究](vantage-1.0.md)，按证据缺口最多补搜两轮。
+普通研究由宿主按 Skill 指引检索、核对与综合。只分析给定材料时不发起外部检索。需要专用连接器、可复现的账本或额外校验时，才按[交互协议](../references/host-protocol.md)调用下述 Python 流程。只有该流程产生引擎的状态字段与证据支持标签。`firsthint` 命令仍启用[自适应研究](vantage-1.0.md)，按证据缺口最多补搜两轮。
 
 | 位置 | 职责 |
 | --- | --- |
@@ -31,7 +31,7 @@ Vantage 采用[智能体技能规范](https://agentskills.io/specification)中�
 Ordinary research uses the host's search and reasoning. Supplied-only requests
 stay within the given evidence. Targeted connectors, reusable ledgers and
 separate checks can use the optional pipeline below. Only that pipeline
-produces engine status and support labels. The `vantage` command runs adaptive
+produces engine status and support labels. The `firsthint` command runs adaptive
 research. The `sourceglint` CLI, `python -m sourceglint` and
 `from sourceglint.api import run_sourceglint` remain available.
 

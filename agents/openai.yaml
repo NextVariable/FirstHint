@@ -1,4 +1,4 @@
 interface:
-  display_name: "Vantage"
-  short_description: "市场情报与机会发现 · Market intelligence & opportunity discovery"
-  default_prompt: "用 $vantage 跨平台研究我关注的市场近 30 天有哪些重要变化，区分厂商发布、真实用户反馈和仍缺证据的判断，附原文和日期。"
+  display_name: "FirstHint｜苗头"
+  short_description: "AI 市场情报与机会发现 · Market intelligence & opportunity discovery"
+  default_prompt: "用 $firsthint 跨平台研究我关注的市场近 30 天有哪些重要变化，区分厂商发布、真实用户反馈和仍缺证据的判断，附原文和日期。"

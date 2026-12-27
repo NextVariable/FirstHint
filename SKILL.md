@@ -1,10 +1,10 @@
 ---
-name: vantage
+name: firsthint
 license: MIT
-description: On-demand market intelligence and opportunity discovery (市场情报与机会发现). Use for recent industry changes, firsthand user needs, competitor comparisons, market claim checks and explicitly requested opportunity hypotheses. Research across relevant platforms and local languages, defaulting to 30 days for new discovery.
+description: FirstHint (苗头) · On-demand AI market intelligence and opportunity discovery (市场情报与机会发现). Use for recent industry changes, firsthand user needs, competitor comparisons, market claim checks and explicitly requested opportunity hypotheses. Research across relevant platforms and local languages, defaulting to 30 days for new discovery.
 ---
 
-# Vantage
+# FirstHint｜苗头
 
 Answer the user's market question in their language. Identify the products, market,
 time window, exclusions and requested output. Resolve aliases from context. Ask

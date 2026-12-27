@@ -1,6 +1,6 @@
 # Source coverage and access truth
 
-Ordinary [Vantage research](../SKILL.md) uses the host's available search and
+Ordinary [FirstHint research](../SKILL.md) uses the host's available search and
 page tools. This matrix describes **optional runtime routes**. A page opened by
 the host does not certify direct API access. The [hybrid profile](../config/sources-hybrid.yaml)
 selects a subset for the interactive workflow. The broader `config/sources.yaml`

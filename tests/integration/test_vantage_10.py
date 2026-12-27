@@ -6,7 +6,7 @@ from time import monotonic
 
 import pytest
 
-from sourceglint.cli import vantage_main
+from sourceglint.cli import firsthint_main, vantage_main
 from sourceglint.deadline import deadline_scope
 from sourceglint.host_stdio import StdioHostModel
 from sourceglint.intelligence.model import ModelStatus
@@ -112,11 +112,16 @@ def test_natural_opportunity_opt_in(query, is_requested):
     assert requests_opportunities(query) is is_requested
 
 
-def test_branded_cli_has_a_compatible_model_boundary(capsys):
+@pytest.mark.parametrize("command, name", [(firsthint_main, "firsthint"), (vantage_main, "vantage")])
+def test_branded_cli_has_a_compatible_model_boundary(capsys, command, name):
     with pytest.raises(SystemExit) as exc:
-        vantage_main(["--help"])
+        command(["--help"])
     assert exc.value.code == 0
-    assert "usage: vantage" in capsys.readouterr().out
+    assert f"usage: {name}" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as exc:
+        command(["doctor", "--help"])
+    assert exc.value.code == 0
+    assert f"usage: {name} doctor" in capsys.readouterr().out
 
 
 def test_synthesis_and_brief_exclude_unassessed_candidates_but_ledger_keeps_them():

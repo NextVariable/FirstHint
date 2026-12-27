@@ -1,4 +1,4 @@
-"""Build a wheel, install it in a fresh venv and exercise both launchers."""
+"""Build a wheel, install it in a fresh venv and exercise all launchers."""
 import os
 from pathlib import Path
 import subprocess
@@ -13,7 +13,7 @@ def check(*args, cwd):
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix="vantage-wheel-") as folder:
+    with tempfile.TemporaryDirectory(prefix="firsthint-wheel-") as folder:
         workspace = Path(folder)
         check(sys.executable, "-m", "pip", "wheel", "--no-deps", str(ROOT), "-w", workspace, cwd=workspace)
         wheel, = workspace.glob("sourceglint-*.whl")
@@ -24,7 +24,7 @@ def main():
         python = bin_dir / ("python.exe" if win else "python")
         check(python, "-m", "pip", "install", wheel, cwd=workspace)
         check(python, "-m", "pip", "check", cwd=workspace)
-        for name in ("vantage", "sourceglint"):
+        for name in ("firsthint", "vantage", "sourceglint"):
             check(bin_dir / (name + (".exe" if win else "")), "--help", cwd=workspace)
         check(python, ROOT / "scripts" / "check_installed_runtime.py", cwd=workspace)
 

@@ -63,7 +63,7 @@ def _build_parser(prog: str = "sourceglint") -> argparse.ArgumentParser:
     p.add_argument("--end-date", default="", metavar="YYYY-MM-DD",
                    help="Last publication date in a custom UTC window (inclusive).")
     p.add_argument("--max-rounds", type=int, choices=(1, 2, 3), default=None,
-                   help="Adaptive research round cap (Vantage 3, legacy adaptive 2).")
+                   help="Adaptive research round cap (FirstHint and Vantage 3, legacy adaptive 2).")
     p.add_argument("--research-timeout", type=float, default=90, metavar="SECONDS",
                    help="Discovery deadline for the built-in tools (default 90 seconds).")
     p.add_argument("--language", action="append", default=[], dest="languages",
@@ -162,12 +162,13 @@ def _emit(result: Any, args: argparse.Namespace, stream: Any) -> None:
         print(result.brief_markdown)
 
 
-def _main(argv: Sequence[str] | None, *, branded: bool) -> int:
+def _main(argv: Sequence[str] | None, *, prog: str) -> int:
+    branded = prog != "sourceglint"
     arguments = list(sys.argv[1:] if argv is None else argv)
     if arguments and arguments[0] == "doctor":
         from .health import main as doctor
-        return doctor(arguments[1:])
-    parser = _build_parser("vantage" if branded else "sourceglint")
+        return doctor(arguments[1:], prog=prog)
+    parser = _build_parser(prog)
     args = parser.parse_args(argv)
     from .interface.parser import requests_opportunities
 
@@ -259,11 +260,15 @@ def _main(argv: Sequence[str] | None, *, branded: bool) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    return _main(argv, branded=False)
+    return _main(argv, prog="sourceglint")
 
 
 def vantage_main(argv: Sequence[str] | None = None) -> int:
-    return _main(argv, branded=True)
+    return _main(argv, prog="vantage")
+
+
+def firsthint_main(argv: Sequence[str] | None = None) -> int:
+    return _main(argv, prog="firsthint")
 
 
 if __name__ == "__main__":  # pragma: no cover
