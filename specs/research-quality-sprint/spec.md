@@ -1,6 +1,6 @@
 # Spec — Research Quality Sprint（首次真实研究缺陷修复）
 
-- 仓库：NextVariable/Vantage（本地 `sourceglint`）
+- 仓库：NextVariable/FirstHint（原 Vantage）（本地 `sourceglint`）
 - 分支：`dev/trae-research-quality`
 - 基线：`66e4251901563ec2ac62344a10dd616bce50d4bf`
 - 真实基线产物（只读，不得修改）：`runs/rc/beta-real-codex-2026-11-22/case6/industry-agents/`

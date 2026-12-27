@@ -34,7 +34,7 @@ FirstHint 围绕你提出的问题，跨平台、跨语言查找市场变化、�
 
 ```sh
 git clone --branch main --depth 1 \
-  https://github.com/NextVariable/Vantage.git ~/.codex/skills/firsthint
+  https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
 ```
 
 在对话里调用 `$firsthint`。核对现有材料可以直接贴原文。新研究需要智能体具备搜索与读取网页的能力。日常研究无需先安装 Python 依赖。
@@ -72,6 +72,6 @@ Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\firsthint.exe`。do
 
 ## 版本和文档
 
-当前 Skill 使用 `main`。复现 [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1) 时，把安装命令改成 `--branch v1.0.0b1` 并使用另一个空目录。Python 包版本无法区分 Skill 的每次修订，复测时请用 `git rev-parse HEAD` 记录提交。
+当前 Skill 使用 `main`。复现 [v1.0.0b1](https://github.com/NextVariable/FirstHint/tree/v1.0.0b1) 时，把安装命令改成 `--branch v1.0.0b1` 并使用另一个空目录。Python 包版本无法区分 Skill 的每次修订，复测时请用 `git rev-parse HEAD` 记录提交。
 
 [文档与历史档案](docs/README.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可](LICENSE)

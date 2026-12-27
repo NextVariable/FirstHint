@@ -14,7 +14,7 @@ Vantage 是按需研究和机会发现 Skill。默认研究最近 30 天，可�
 
 - 代码基线已有 2,377 项离线用例通过。本轮候选为 **2,382 项通过，14 项联网测试按默认配置跳过**；另实际执行 GitHub 与 Hacker News 的 2 个公开联网用例，均通过。
 - 本机全新 wheel 已构建并安装，包版本 `1.0.0b1`，`vantage`、`sourceglint` 和已安装包自检通过。另用真实 Codex 的自然语言调用发现 `$vantage`，读取 Skill 并运行 `vantage doctor`，退出码 0；该步骤验证安装和发现。
-- 候选代码 **6/6 CI** 通过，含 macOS、Windows 和 Ubuntu，Python 3.10/3.13，wheel 独立安装。Ruff、仓库链接和 Git 历史安全扫描通过。 [候选代码 CI](https://github.com/NextVariable/Vantage/actions/runs/45356096963)
+- 候选代码 **6/6 CI** 通过，含 macOS、Windows 和 Ubuntu，Python 3.10/3.13，wheel 独立安装。Ruff、仓库链接和 Git 历史安全扫描通过。 [候选代码 CI](https://github.com/NextVariable/FirstHint/actions/runs/45356096963)
 
 ## 实际运行范围
 
@@ -64,7 +64,7 @@ Beta 之后的非阻断项为扩充已观测来源限流的提示、合并重复
 - **冻结回归。** 原历史账本 6 条中有 5 条合格记录。双方官方更新仍进入对照，无关目录 PR「Add Calven」被排除。管道测试覆盖实体明确的双边公告、仅提及两个产品的目录 PR、与单个产品绑定的亲身体验，以及独立的交付层级和缺口披露。FACT 校验沿用原规则。
 - **真实结果。** 引擎返回 `PARTIAL / evidence_backed_brief / LIMITED`。原始账本 32 条，筛前账本 31 条，5 条进入竞争综合。引擎列出双方不同的官方功能更新，产品定位和 Cursor 一手反馈标为未覆盖。仅一条 Copilot 使用者自述得到保留，无法据此比较双方用户体验。实时账本未检得历史无关 PR，其排除由冻结回归证明。
 - **独立核验。** 打开 Cursor、GitHub 的原始公告以及 Reddit 原帖，核对发布日期、产品归属、预览和功能限制。引擎仅将 Cursor 的一条主张标为已验证 FACT，其余三个 FACT 草稿保留部分支持状态；独立回查与引擎状态各自记录。 [真实报告与独立评审](examples/beta-final-2026-11-24/competition.md#竞争情报发布阻断复验)
-- **本轮工程检查。** 全量离线 2,384 通过，14 项联网用例按默认配置跳过。CI 范围的 Ruff（源码与脚本）、本轮回归测试文件的 Ruff、仓库与 Git 历史检查通过。额外全仓 Ruff 列出 123 个既有问题，均位于本轮未修改的文件。代码提交 6/6 CI 通过，覆盖 Ubuntu、macOS、Windows 的 Python 3.10/3.13 及 wheel 安装。 [代码提交 CI](https://github.com/NextVariable/Vantage/actions/runs/45371195232)
+- **本轮工程检查。** 全量离线 2,384 通过，14 项联网用例按默认配置跳过。CI 范围的 Ruff（源码与脚本）、本轮回归测试文件的 Ruff、仓库与 Git 历史检查通过。额外全仓 Ruff 列出 123 个既有问题，均位于本轮未修改的文件。代码提交 6/6 CI 通过，覆盖 Ubuntu、macOS、Windows 的 Python 3.10/3.13 及 wheel 安装。 [代码提交 CI](https://github.com/NextVariable/FirstHint/actions/runs/45371195232)
 
 | 固定门槛 | 最终结果 | 依据 |
 | --- | --- | --- |

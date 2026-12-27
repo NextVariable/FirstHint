@@ -34,7 +34,7 @@ For Codex, clone into an unused Skill directory. Keep the full checkout to make 
 
 ```sh
 git clone --branch main --depth 1 \
-  https://github.com/NextVariable/Vantage.git ~/.codex/skills/firsthint
+  https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
 ```
 
 Ask your agent to use `$firsthint`. Supply material for a bounded check or use a host with search and page access for discovery. Ordinary research needs no Python setup.
@@ -72,6 +72,6 @@ The `firsthint` CLI uses adaptive research with up to three rounds. The legacy `
 
 ## Versions and documentation
 
-Use `main` for the current Skill. To reproduce [v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1), substitute `--branch v1.0.0b1` in a separate directory. The Python version alone does not identify the Skill revision. Record the commit with `git rev-parse HEAD`.
+Use `main` for the current Skill. To reproduce [v1.0.0b1](https://github.com/NextVariable/FirstHint/tree/v1.0.0b1), substitute `--branch v1.0.0b1` in a separate directory. The Python version alone does not identify the Skill revision. Record the commit with `git rev-parse HEAD`.
 
 [Documentation and archive](docs/README.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

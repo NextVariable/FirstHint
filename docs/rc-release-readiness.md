@@ -48,7 +48,7 @@ The [independent review rubric](../evals/rc-rubric.md) defines semantic scores a
 | Local macOS, Python 3.13 | Wheel build, isolated install, `pip check`, both entry points and installed runtime smoke passed. Editable installation and `vantage doctor` also passed. |
 | Codex Skill entry | A separate Codex process explicitly discovered `$vantage`, loaded `SKILL.md` and ran the installed `vantage doctor` with exit zero. This checks local discovery and startup. Full research is verified separately through the Host/CLI benchmark. |
 | First cross-platform CI | Four macOS/Linux jobs passed. Windows surfaced a path-dependent default skip and a hard-coded path separator assertion. |
-| Windows fixes `d3ea40c` | All six CI jobs passed, including offline tests and isolated wheel installation, on Windows, macOS and Ubuntu with Python 3.10 and 3.13. [GitHub Actions matrix](https://github.com/NextVariable/Vantage/actions/runs/44988447227) |
+| Windows fixes `d3ea40c` | All six CI jobs passed, including offline tests and isolated wheel installation, on Windows, macOS and Ubuntu with Python 3.10 and 3.13. [GitHub Actions matrix](https://github.com/NextVariable/FirstHint/actions/runs/44988447227) |
 | Data and credential checks | Repository scanner, tracked history check and ignored raw evidence verified. The benchmark used public lanes with no paid adapter credentials. Direct CLI users can opt into other configured routes. |
 
 Full run reports, ledgers, evidence snippets and tool event logs may contain user research and upstream data. Keep `runs/`, caches and local configuration out of source control. Review source permissions separately from installation readiness. See [source access](source-access-matrix.md) and [fallbacks](source-fallback-playbook.md).

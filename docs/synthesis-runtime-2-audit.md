@@ -51,7 +51,7 @@
 
 ## 验证与最小剩余工作
 
-送审 HEAD 的本地基线为 2,338 项通过、14 项联网用例跳过。[送审 GitHub Actions](https://github.com/NextVariable/Vantage/actions/runs/45048277539) 已成功。审计修复本地 2,347 项通过、14 项跳过，另运行 lint 和仓库检查。代码修复提交 `a737b6f` 的六组 CI 均通过，覆盖 Windows、macOS、Ubuntu 和 Python 3.10/3.13。 [审计代码 GitHub Actions](https://github.com/NextVariable/Vantage/actions/runs/45053415400)
+送审 HEAD 的本地基线为 2,338 项通过、14 项联网用例跳过。[送审 GitHub Actions](https://github.com/NextVariable/FirstHint/actions/runs/45048277539) 已成功。审计修复本地 2,347 项通过、14 项跳过，另运行 lint 和仓库检查。代码修复提交 `a737b6f` 的六组 CI 均通过，覆盖 Windows、macOS、Ubuntu 和 Python 3.10/3.13。 [审计代码 GitHub Actions](https://github.com/NextVariable/FirstHint/actions/runs/45053415400)
 
 本轮未消耗模型额度重跑真实研究。
 

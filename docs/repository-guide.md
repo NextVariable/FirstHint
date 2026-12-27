@@ -20,7 +20,7 @@ See [architecture](architecture.md) for detailed ownership. Local research outpu
 ## 选择版本 · Choosing a revision
 
 - **`main`** — 日常使用与维护入口。Use the [current Skill](../SKILL.md) and [examples](README.md). Record the commit for comparisons.
-- **[v1.0.0b1](https://github.com/NextVariable/Vantage/tree/v1.0.0b1)** — 定版复现用固定标签。Use the tag to reproduce the Beta. A matching Python version alone is insufficient.
-- **[dev/vantage-1.1-global-sources](https://github.com/NextVariable/Vantage/tree/dev/vantage-1.1-global-sources)** — 保留的实验分支。Its connector inventory and historical probes describe that branch only. Do not combine its coverage totals with current host research.
+- **[v1.0.0b1](https://github.com/NextVariable/FirstHint/tree/v1.0.0b1)** — 定版复现用固定标签。Use the tag to reproduce the Beta. A matching Python version alone is insufficient.
+- **[dev/vantage-1.1-global-sources](https://github.com/NextVariable/FirstHint/tree/dev/vantage-1.1-global-sources)** — 保留的实验分支。Its connector inventory and historical probes describe that branch only. Do not combine its coverage totals with current host research.
 
 历史审计、开发与发布分支保留供追溯。使用 [文档索引](README.md) 查找旧案例与验证记录。Historical audit, development and release branches remain available for reference.
