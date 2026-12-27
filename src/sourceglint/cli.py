@@ -53,6 +53,8 @@ def _build_parser(prog: str = "sourceglint") -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    from . import __version__
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("query", help="What to research (natural language).")
     p.add_argument("--mode", choices=MODES, default="", help="Engine mode override.")
     p.add_argument("--market", default="", help="Market override (iso code or name).")

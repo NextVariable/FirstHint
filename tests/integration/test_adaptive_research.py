@@ -751,3 +751,40 @@ def test_requested_recommendation_failure_reports_partial_without_losing_facts()
     assert result.stage_statuses["recommendations"] == "degraded"
     assert result.diagnostics["synthesis"]["stages"]["recommendations"]["calls"] == 1
     assert "What We Know" in result.brief_markdown
+
+
+@pytest.mark.parametrize("platform", ["reddit", "youtube"])
+def test_native_failure_uses_enabled_host_once(platform):
+    def reply(name, request):
+        if name == platform:
+            return AdapterRateLimited(name)
+        return [replace(observation("reddit"), source=name)]
+
+    for enabled in (True, False):
+        sources = [source(platform)]
+        if enabled:
+            sources.append(source("host_web_search"))
+        result, report, calls, ledger = execute(
+            ScriptedModel(planned_source=platform), reply, sources=sources,
+        )
+        assert [c[0] for c in calls] == ([platform, "host_web_search"] if enabled else [platform])
+        assert report["rounds"][0]["failed_routes"] == 1
+        if enabled:
+            assert platform in calls[-1][1].lower()
+            assert len(ledger) == 1
+            assert result.status is Status.PARTIAL
+
+
+def test_recovery_host_keeps_only_original_platform():
+    item = {"source_type": "post", "source_native_id": "42", "title": "A user",
+            "text": "My own experience", "published_at": "2026-09-01T00:00:00Z"}
+    response = {"type": "source_response", "source": "host_web_search", "results": [
+        {**item, "url": "https://reddit.com.example.org/42"},
+        {**item, "url": "https://www.reddit.com/r/example/42"},
+    ]}
+    stream = io.StringIO()
+    host = StdioHostSource("host_web_search", io.StringIO(json.dumps(response) + "\n"), stream)
+    rows = host.retrieve({}, {"query": "site:reddit.com video", "query_language": "en"})
+    assert [t["name"] for t in json.loads(stream.getvalue())["targets"]] == ["reddit"]
+    assert [r.url for r in rows] == ["https://www.reddit.com/r/example/42"]
+    assert host.limitations

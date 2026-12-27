@@ -1,4 +1,4 @@
-# Vantage 1.0 research examples
+# FirstHint｜苗头 · Research examples
 
 These prompts still work with the [current Skill](../../SKILL.md). Ordinary
 research uses host search. The [recorded host run](#recorded-host-run) used the
@@ -7,7 +7,7 @@ workflow. Output depends on the available sources.
 
 ## Industry intelligence
 
-> 用 Vantage 研究 2026-10-01 至 2026-10-31 期间海外 AI 视频工具有哪些
+> 用 $firsthint 研究 2026-10-01 至 2026-10-31 期间海外 AI 视频工具有哪些
 > 值得注意的公开发布和能力变化。区分厂商公告和实际运行验证，指出哪些结论
 > 没有足够独立来源。只做研究。
 
@@ -18,7 +18,7 @@ opportunities.
 
 ## Demand discovery
 
-> Use Vantage to look at the last 45 days of feedback about AI meeting
+> Use $firsthint to look at the last 45 days of feedback about AI meeting
 > transcription tools. Find concrete accounts about speaker labeling and export.
 > Include positive counterexamples and call out gaps in firsthand evidence.
 
@@ -28,7 +28,7 @@ A weak sample should leave prevalence unresolved.
 
 ## Competitive intelligence
 
-> Vantage で直近60日の VS Code 向けコーディング支援ツールを調べてください。
+> $firsthint で直近60日の VS Code 向けコーディング支援ツールを調べてください。
 > GitHub Copilot と代替製品について、公表済みの機能と独立した利用体験を
 > 分けて、比較できない点を明記してください。
 
@@ -39,7 +39,7 @@ use different conditions.
 
 ## Opportunity discovery
 
-> 用 Vantage 研究最近 90 天海外的离线会议转录工具。哪些用户场景和未满足
+> 用 $firsthint 研究最近 90 天海外的离线会议转录工具。哪些用户场景和未满足
 > 的需求值得提出创业机会假设？只给有证据支持的少量假设，写清目前替代方案、
 > 关键假设和风险，以及怎样验证和推翻。
 

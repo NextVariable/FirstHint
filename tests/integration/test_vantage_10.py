@@ -244,3 +244,14 @@ def test_comparison_preserves_firsthand_counterevidence_without_guessing_equival
     assert observations[0]["product"] == "Nimbus" and len(observations) == 1
     assert "Uncovered in the retained sample" in body
     assert "Connector supports" not in body
+
+
+def test_firsthint_market_questions():
+    comparison = parse_query("最近30天 Codex、Claude Code、Cursor 有哪些竞争变化？")
+    assert comparison.mode == "competitor"
+    assert comparison.entities == ("Codex", "Claude Code", "Cursor")
+    assert parse_query("对比 VS Code、GitHub Copilot").entities == ("VS Code", "GitHub Copilot")
+    assert parse_query("视频生成产品的用户痛点，优先查创作者").mode == "voc"
+    assert parse_query("寻找创作者渠道").mode == "channel"
+    assert requests_opportunities("帮我找几个独立开发者能做的商业机会")
+    assert not requests_opportunities("分析视频用户痛点，商业机会先不谈")

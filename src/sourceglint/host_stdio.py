@@ -395,6 +395,8 @@ class StdioHostSource:
                 "type, source and searched_targets. Do not use a payload wrapper. Include only published "
                 "items whose original URL and RFC3339 publication timestamp you can substantiate. "
                 "A visible complete calendar date can be written as midnight UTC with a precision limitation. "
+                "For a Reddit or YouTube recovery query, search only the named platform's original "
+                "posts or videos. Do not submit search snippets as evidence. "
                 "Use literal excerpts; keep review and inference outside the evidence text."
             ),
             "coverage_response_fields": {
@@ -403,15 +405,20 @@ class StdioHostSource:
                 "unanswered_parts": "array of requested aspects without usable evidence",
             },
         }
+        recovery = ""
         if self.name == "host_web_search":
+            for platform in ("reddit", "youtube"):
+                if str(request.get("query", "")).startswith(f"site:{platform}.com "):
+                    recovery = platform
             try:
                 from .source_catalog import (
                     load_source_catalog,
                     select_host_search_targets,
                 )
 
+                catalog = load_source_catalog()
                 targets = select_host_search_targets(
-                    load_source_catalog(),
+                    [t for t in catalog if not recovery or t.name == recovery],
                     mode=str(plan.get("mode") or "general"),
                     market=str(plan.get("market") or "global"),
                     language=str(request.get("query_language") or "en"),
@@ -474,6 +481,11 @@ class StdioHostSource:
                         self.name,
                         "source_type must be one of post, comment, review, page, release",
                     )
+                if recovery:
+                    from .provenance import original_platform
+                    if original_platform(str(item["url"])).lower() != recovery:
+                        self.limitations.append("Excluded off-platform host result")
+                        continue
                 out.append(RawSourceResult(
                     source=self.name,
                     source_type=source_type,

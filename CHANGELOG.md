@@ -2,7 +2,13 @@
 
 Python 3.10 compatibility is exercised by the public CI matrix; recommendation ID construction avoids syntax that requires Python 3.12.
 
-## Unreleased — FirstHint (苗头) on main
+## 1.0.0b2 — FirstHint (苗头)
+
+- Preserve multiword product names in Chinese comparisons, distinguish user pain
+  from creator marketing and respect explicit opportunity deferrals.
+- Let an enabled host search recover a failed Reddit or YouTube route within
+  the existing round and query limits. Direct-source failures remain visible.
+- Add `--version` and use SPDX license metadata.
 
 - Rename the Vantage Skill to `firsthint`. Add the `firsthint` command alongside
   `vantage` and `sourceglint`. The Python import and historical releases stay unchanged.

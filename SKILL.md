@@ -45,7 +45,7 @@ paid access without authorization.
   establish a pain point. Count distinct users before calling anything recurrent.
 - **Competition** — search each named product separately on the same dimensions.
   Check publisher notes, GitHub releases or issues, then user experience where
-  relevant. Preserve exact product names. Mark missing cells unknown.
+  relevant. Keep multiword product names intact, including in repeated `--entity` arguments. Mark missing cells unknown.
 - **Claim checks** — trace the original disclosure and any edits available by the
   cutoff. Separate event time from publication. Match periods, units, populations
   and denominators. Deduplicate reposts by original event and count customers
@@ -54,6 +54,9 @@ paid access without authorization.
 Inspect originals. A recent repost cannot date an old event. Keep undated
 background outside the window. If a route stalls, try a relevant alternative
 within scope. Stop when further retrieval is unlikely to change the answer.
+If Reddit RSS or YouTube metadata fails, use host search for dated original
+posts or videos within the allowed scope. Check the original, label the access
+path and disclose gaps. Never count a search snippet as firsthand evidence.
 Reserve time to write even if some sources fail.
 
 ## Deliver
@@ -69,7 +72,7 @@ Break out platforms when requested or when their evidence differs materially.
 A small sample cannot establish prevalence. Growth requires comparable periods.
 No usable evidence is a retrieval limit, not proof of absence.
 
-Offer opportunities **only on explicit request**. Tie each hypothesis to a
+Offer opportunities **only on explicit request**. Honor deferrals such as “商业机会先不谈”. Tie each hypothesis to a
 specific user, observed friction and existing workaround. Give a measurable
 test and a result that would disprove it. If support is thin, name the missing
 evidence instead. Give product or GTM advice only when separately requested.

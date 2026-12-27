@@ -216,6 +216,12 @@ def resolve_mode(text: str, explicit: str = "") -> str:
     if explicit:
         return explicit if explicit in MODES else MODE_FALLBACK
     lowered = text.lower()
+    # A creator can be the interviewed user, not a marketing channel.
+    if re.search(r"用户痛点|用户抱怨|使用痛点|使用困难|user pain points?", lowered):
+        if not re.search(r"竞品|竞争|对比|competitor|compare", lowered):
+            return "voc"
+    if re.search(r"对比|比较", text) and len(_latin_entities_in_cjk(text)) >= 2:
+        return "competitor"
     for cues, mode in _MODE_CUES:
         for cue in cues:
             try:
@@ -302,7 +308,9 @@ _GENERIC_TAIL = {
     "product",
     "products",
 }
-_LATIN_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9._-]{1,40}")
+_LATIN_TOKEN = re.compile(
+    r"[A-Za-z][A-Za-z0-9._-]{1,40}(?:[ \t]+(?!VS[ \t])(?!AND[ \t])[A-Z][A-Za-z0-9._-]{1,40})*"
+)
 _LATIN_STOP = {
     "the",
     "and",
@@ -356,9 +364,11 @@ def _latin_entities_in_cjk(text: str) -> tuple[str, ...]:
     Chinese text). Skip the noise stop list."""
     out: list[str] = []
     for m in _LATIN_TOKEN.finditer(text):
-        tok = m.group(0)
-        if tok[0].isupper() and tok.lower() not in _LATIN_STOP:
-            out.append(tok)
+        words = m.group().split()
+        if words[0].lower() in _LATIN_STOP and words[0] not in ("AI", "API", "VS"):
+            words = words[1:]
+        if words and words[0][0].isupper() and not all(w.lower() in _LATIN_STOP for w in words):
+            out.append(" ".join(words))
     return tuple(dict.fromkeys(out))
 
 
@@ -477,12 +487,13 @@ _OPPORTUNITY_REQUEST = re.compile(
 _OPPORTUNITY_EXCLUSION = re.compile(
     r"\b(?:no|without|exclude|avoid|skip|don.t suggest|do not (?:suggest|include|propose))"
     r"(?:\s+\w+){0,4}\s+(?:opportunit(?:y|ies)|market gaps?|business ideas?)\b|"
+    r"(?:机会|市场空白)(?:先|暂时|暂且|暂)?(?:不谈|不看|不分析|不考虑|不讨论|以后再说)|"
     r"(?:不要|无需|不需要|不想|别给|不做|不提供).{0,12}(?:机会|创业建议|市场空白)|"
     r"(?:事業機会|起業の機会|ビジネス機会).{0,12}(?:不要|含めない)|기회.{0,8}(?:제외|말고)", re.I,
 )
 _OPPORTUNITY_ACTION = re.compile(
     r"\b(?:what|which|identify|find|assess|explore|suggest|propose|discover|evaluate|are there)\b|"
-    r"哪些|有什么|寻找|找出|识别|评估|探索|提出|分析|研究|发现|验证|探す|調べ|評価|分析|"
+    r"哪些|有什么|寻找|找出|帮我找|找几个|找一些|识别|评估|探索|提出|分析|研究|发现|验证|探す|調べ|評価|分析|"
     r"찾|분석|평가|무엇", re.I,
 )
 

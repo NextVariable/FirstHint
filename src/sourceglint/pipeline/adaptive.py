@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from time import monotonic
 from functools import lru_cache
@@ -756,6 +756,19 @@ class AdaptiveResearch:
                 routes.append(route)
                 assessment["expected_gain"] = follow["expected_gain"]
                 assessment["followup_kind"] = follow.get("kind", "gap")
+        # Rescue one failed native search only when the host is already in scope.
+        host = "host_web_search"
+        if (allow_search and not evidence and not routes and not self.source_counts[host]
+                and host not in blocked and any(s["name"] == host for s in self.eligible)):
+            for source, language, query in sorted(self.seen):
+                if source in blocked and source in {"reddit", "youtube"}:
+                    route = self._route(query, language, host)
+                    if route is None:
+                        continue
+                    route = replace(route, query=f"site:{source}.com {route.query}")
+                    if self._claim(route):
+                        routes.append(route)
+                        break
         if not evidence and not routes and not self.seen:
             self.stop_reason = "no_eligible_initial_route"
         elif not response:
