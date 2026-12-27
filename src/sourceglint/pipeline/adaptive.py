@@ -440,6 +440,9 @@ class AdaptiveResearch:
                 "Never list the whole tier menu as required, and never weaken required evidence to "
                 "make a question look answered. "
                 "Use focused topic-preserving initial search queries and enabled registry route names. "
+                "For broad research, prefer complementary platforms for distinct subquestions. "
+                "Use at least two relevant preferred_sources for cross-platform questions, "
+                "respecting user scope and the supplied source list. "
                 "Assign priority 1 to the most important. Use a completion criterion and minimum "
                 "distinct reporting origins appropriate to each question. Evidence tiers are roles, "
                 "not proof of firsthand experience. For each question order key evidence tiers first. "
@@ -503,19 +506,33 @@ class AdaptiveResearch:
             "followup_route_limit": FOLLOWUP_LIMIT,
             "query_languages": list(dict.fromkeys(self.plan.get("languages") or ["en"])),
             "source_order": [item["name"] for item in self.eligible],
-            "followup_rule": "Follow up only when the assessment names a gap or a high-gain lead appears.",
+            "followup_rule": "Follow up only on gaps, missing platform evidence or high-gain leads.",
         }
         initial = []
         for question in self.plan["subquestions"] if response else ():
             preferences = self.plan.get("source_priorities") or []
             recommended = question["preferred_sources"]
             names = sorted(recommended, key=lambda name: preferences.index(name) if name in preferences else len(preferences))
+            if initial and not preferences:
+                names.sort(key=lambda name: self.source_counts[name] > 0)
             names.extend(entry["name"] for entry in self.eligible if entry["name"] not in recommended)
             for name in names:
                 route = self._route(question["query"], question["language"], name)
                 if self._claim(route):
                     initial.append(route)
                     break
+        # One broad question may have several complementary preferred sources.
+        # Use the existing first pass, without another planning call.
+        if response and len(initial) == 1 and len(self.plan["subquestions"]) == 1:
+            question = self.plan["subquestions"][0]
+            for name in question["preferred_sources"]:
+                if len(initial) >= 3:
+                    break
+                if self.source_counts[name]:
+                    continue
+                route = self._route(question["query"], question["language"], name)
+                if self._claim(route):
+                    initial.append(route)
         # A three-round, multi-question run can afford complementary routes in
         # the first pass. Breadth here is cheaper than an extra follow-up round
         # and stops the plan from spending its initial budget on two narrow
@@ -743,7 +760,9 @@ class AdaptiveResearch:
         )
         for key, values in evaluated_grounding.items():
             self._prior_grounding.setdefault(key, set()).update(values)
-        if allow_search and min_new_relevance and response and not material_gain:
+        if allow_search:
+            self._recover_missing_platforms(evidence, blocked, routes)
+        if allow_search and min_new_relevance and response and not material_gain and not routes:
             self.stop_reason = "no_material_gain"
             return []
         for _, follow, assessment in sorted(candidates, key=lambda row: (row[1].get("gain") != "high", row[0])):
@@ -756,19 +775,6 @@ class AdaptiveResearch:
                 routes.append(route)
                 assessment["expected_gain"] = follow["expected_gain"]
                 assessment["followup_kind"] = follow.get("kind", "gap")
-        # Rescue one failed native search only when the host is already in scope.
-        host = "host_web_search"
-        if (allow_search and not evidence and not routes and not self.source_counts[host]
-                and host not in blocked and any(s["name"] == host for s in self.eligible)):
-            for source, language, query in sorted(self.seen):
-                if source in blocked and source in {"reddit", "youtube"}:
-                    route = self._route(query, language, host)
-                    if route is None:
-                        continue
-                    route = replace(route, query=f"site:{source}.com {route.query}")
-                    if self._claim(route):
-                        routes.append(route)
-                        break
         if not evidence and not routes and not self.seen:
             self.stop_reason = "no_eligible_initial_route"
         elif not response:
@@ -780,6 +786,25 @@ class AdaptiveResearch:
         elif not routes:
             self.stop_reason = "no_eligible_followup"
         return routes
+
+    def _recover_missing_platforms(self, evidence, blocked, routes):
+        """One host lookup per attempted but uncovered platform, within normal caps."""
+        host = "host_web_search"
+        if host in blocked or not any(s["name"] == host for s in self.eligible):
+            return
+        covered = {original_platform(str(row.get("url", ""))).lower() for row in evidence}
+        attempted = {r["source"] for batch in self.rounds for r in batch["routes"]} | blocked
+        for source, language, query in sorted(self.seen):
+            if source not in {"reddit", "youtube"} or source not in attempted or source in covered:
+                continue
+            prefix = f"site:{source}.com "
+            if any(s == host and q.startswith(prefix) for s, _, q in self.seen):
+                continue
+            route = self._route(query, language, host)
+            if route is not None:
+                route = replace(route, query=prefix + route.query)
+                if self._claim(route):
+                    routes.append(route)
 
     def report(self) -> dict:
         states = Counter(row.get("answer_state", "unanswered") for row in self.assessments)

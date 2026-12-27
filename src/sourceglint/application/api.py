@@ -87,6 +87,15 @@ def _to_iso(value: datetime | str) -> datetime:
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
 
 
+# Pass only explicit public identifiers, never transport or authentication settings.
+_PUBLIC_INPUTS = {
+    "lever": {"boards"}, "ashby": {"boards"}, "greenhouse": {"boards"},
+    "steam": {"appid"}, "app_store": {"appid"}, "world_bank": {"country", "indicator"},
+    "stocktwits": {"ticker"}, "reddit": {"subreddits"}, "pypi": {"package"},
+    "tiktok": {"urls"}, "instagram": {"urls"},
+}
+
+
 def run_sourceglint(
     query: str,
     *,
@@ -116,6 +125,8 @@ def run_sourceglint(
     end_date: str = "",
     research_rounds: int = 2,
     research_timeout_seconds: float = 90,
+    paid_source_calls: int = 0,
+    source_inputs: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> SkillResult:
     """Run the canonical sourceglint pipeline for one request.
 
@@ -174,8 +185,21 @@ def run_sourceglint(
     if raw_output:
         from ..artifacts import recording_factory
         factory = recording_factory(factory, raw_output)
+    if source_inputs is not None:
+        if not isinstance(source_inputs, Mapping):
+            raise ValueError("source_inputs must be an object keyed by connector")
+        for name, fields in source_inputs.items():
+            if not isinstance(fields, Mapping) or not fields or not set(fields) <= _PUBLIC_INPUTS.get(name, set()):
+                raise ValueError("unsupported public source input")
+            for key, value in fields.items():
+                values = value if key in {"boards", "subreddits", "urls"} else [value]
+                if not isinstance(values, list) or not 1 <= len(values) <= 10 or not all(
+                    isinstance(v, str) and v.strip() and len(v) <= 512 for v in values
+                ):
+                    raise ValueError("expected public identifiers as strings or short lists of strings")
     research = ResearchPipeline(
-        config=PipelineConfig(as_of=as_of_dt.isoformat(), cache=retrieval_cache),
+        config=PipelineConfig(as_of=as_of_dt.isoformat(), source_inputs=source_inputs,
+                              cache=None if source_inputs else retrieval_cache),
         adapter_factory=factory,
     )
     ctx = OrchestrationContext(
@@ -232,7 +256,8 @@ def run_sourceglint(
 
     # 3) Run the full engine.
     orchestrate_started = monotonic()
-    with deadline_scope(run_deadline):
+    from ..connectors._paid import paid_scope
+    with deadline_scope(run_deadline), paid_scope(paid_source_calls) as attempts:
         outcome = orchestrate(
             parsed,
             plan=plan,
@@ -247,6 +272,7 @@ def run_sourceglint(
     # 4) Package.
     package_started = monotonic()
     diagnostics: dict[str, Any] = {
+        "paid_source_attempts": {"limit": attempts.limit, "used": attempts.used},
         "evidence_count": outcome.evidence_count,
         "signal_count": outcome.signal_count,
         "insight_count": outcome.insight_count,

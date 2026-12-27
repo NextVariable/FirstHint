@@ -56,6 +56,8 @@ python3 -m venv .venv
 
 On Windows use `.venv\Scripts\python.exe` and `.venv\Scripts\firsthint.exe`. Doctor checks local readiness. The [hybrid profile](config/sources-hybrid.yaml) offers GitHub, Reddit, Hacker News, YouTube, Qiita and host search. A configured route may be unavailable. Only report actual access. Host limits, language and sampling affect coverage.
 
+For broader discovery with the optional bridge, use [the expanded profile](config/sources-expanded.yaml) with `--public-sources-only`. It offers 43 connector candidates plus host search within the existing query budget. See [public identifiers and limits](references/host-protocol.md). Metered source requests default to zero.
+
 The `firsthint` CLI uses adaptive research with up to three rounds. The legacy `sourceglint` CLI and Python API retain single-pass defaults. See [worked requests](docs/examples/vantage-1.0.md). The statuses below apply only to pipeline results. Host-only briefs have no automatic ledger or independent semantic check.
 
 <details>

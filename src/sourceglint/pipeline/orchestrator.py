@@ -95,6 +95,7 @@ class PipelineConfig:
     cache: RetrievalCache | None = None
     default_cache_ttl_seconds: int = 900
     cache_ttl_seconds: int | None = None  # explicit per-request override
+    source_inputs: Mapping[str, Mapping[str, object]] | None = None
 
     def __post_init__(self):
         # __setattr__ is frozen — go around via object.__setattr__.
@@ -413,11 +414,19 @@ class ResearchPipeline:
                     "market": r.market,
                     "retrieved_at": self.config.as_of,
                 }
+                request.update((self.config.source_inputs or {}).get(source_name, {}))
                 if adaptive:
                     request["host_target_budget"] = 3
                     request["remaining_seconds"] = remaining_time()
                 try:
-                    out = adapter.retrieve(plan=plan, request=request)
+                    # Leave time for another platform and assessment if a native
+                    # feed, archive or transcript service stalls.
+                    left = remaining_time()
+                    deadline = None
+                    if adaptive and left is not None and source_name in {"reddit", "youtube"}:
+                        deadline = monotonic() + max(0.5, (left - MIN_ASSESS_SECONDS) / 2)
+                    with deadline_scope(deadline):
+                        out = adapter.retrieve(plan=plan, request=request)
                 except AdapterError as exc:
                     self._record_host_observation(adapter, r, host_observations)
                     _collect_absences(adapter, absence_observations)

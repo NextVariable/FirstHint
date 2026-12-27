@@ -1,27 +1,8 @@
-"""Reddit real source adapter.
+"""Reddit search via registered OAuth, or opt-in public RSS and archive.
 
-LEGAL / POLICY posture
----------------------
-Reddit's official API requires OAuth2 authentication since 2023. This
-adapter uses the official `client_credentials` grant, against the LEGITIMATE
-endpoint `https://www.reddit.com/api/v1/access_token`. We do NOT scrape
-HTML, do NOT extract cookies, do NOT reverse-engineer private endpoints,
-and do NOT store user credentials. The preferred backend is "Official
-Reddit API / OAuth" — that is exactly what this module implements.
-
-An expected outcome is that a Reddit connector cannot be
-implemented safely. We chose to implement the legal path. If a future
-harness policy change breaks this, the adapter is expected to raise
-`AdapterAuthMissing` until credentials are configured again — there is NO
-fallback to cookie scraping or private endpoints.
-
-Reddit adapter rules:
-  * NO cookie / session theft — explicit.
-  * NO login automation, CAPTCHA bypass, proxy circumvention — explicit.
-  * `client_id` / `client_secret` are injected via constructor; the module
-    itself never reads environment variables (matches the host-agnostic
-    boundary).
-  * Score is recorded as engagement metadata, never as evidence_quality.
+Public archive observations are labeled separately. No browser cookies,
+login automation or private endpoints. Credentials are injected by the caller.
+Engagement is metadata, not a measure of evidence quality.
 
 Failure-mode mapping (Phase 3 AdapterError taxonomy):
   * missing client_id/client_secret        → AdapterAuthMissing
@@ -123,10 +104,8 @@ class RedditAdapter:
       source_name  — registry name; defaults to "reddit".
       token_ttl_default — used when access_token has no `expires_in`.
 
-    Auth posture: when client_id / client_secret are missing or empty, the
-    adapter refuses to issue any HTTP request and raises AdapterAuthMissing.
-    That keeps the orchestrator from running doomed-to-fail calls and
-    keeps the auth surface auditable.
+    Auth posture: when client_id / client_secret are missing or empty, public discovery requires
+    explicit allow_keyless_rss. Otherwise raise AdapterAuthMissing.
     """
 
     http_client: HttpClient | None = None
@@ -163,6 +142,7 @@ class RedditAdapter:
         plan: Mapping[str, object],
         request: Mapping[str, object],
     ) -> list[RawSourceResult]:
+        self.limitations.clear()
         client_id = (self.client_id or "").strip()
         client_secret = (self.client_secret or "").strip()
         query = compact_search_query(str(request.get("query") or ""))
@@ -386,9 +366,18 @@ class RedditAdapter:
         except HttpTimeoutError as exc:
             raise AdapterTimeout(self.source_name, str(exc))
         except HttpPermanentError as exc:
+            if exc.status in (403, 404):
+                # The keyless Atom route is commonly retired or gated per
+                # network. Record it as a bounded unavailability so the host
+                # can fall back to the public archive/post page instead of
+                # treating the whole source as malformed.
+                raise AdapterUnavailable(
+                    self.source_name,
+                    f"reddit RSS returned {exc.status} (keyless route unavailable)",
+                ) from exc
             raise AdapterInvalidResponse(
                 self.source_name, f"reddit RSS returned {exc.status}"
-            )
+            ) from exc
         except Exception as exc:
             raise AdapterUnavailable(
                 self.source_name, f"reddit RSS {type(exc).__name__}: {exc}"

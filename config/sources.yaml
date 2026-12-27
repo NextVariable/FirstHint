@@ -230,3 +230,689 @@
   markets: [global]
   languages: [en]
   cache_ttl: 3600
+
+# --- Structured expansion (opt-in) -----------------------------------
+# Most additional connectors are opt-in. The public patent route is enabled.
+# Enable them through config/sources-expanded.yaml or by flipping one entry.
+
+- name: crossref
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 84
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: openalex
+  # OPENALEX_API_KEY is optional: it only unlocks cursor paging and a polite
+  # pool. Anonymous first-page search works without it, so it is not a
+  # blocking credential.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 83
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: pypi
+  # Named-package lookup only; PyPI exposes no full-text search.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 62
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: crates_io
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 61
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: gitlab
+  # Anonymous public project + release search on gitlab.com.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 74
+  capabilities: [search, releases]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: lever
+  # Requires a named public board passed by the host/plan.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 58
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global, us, gb, de, fr]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: greenhouse
+  # Requires a named public board; first_published is the hire date anchor.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 58
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global, us, gb, de, fr]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: ashby
+  # Requires a named public board; oversized boards are refused (2 MB cap).
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 57
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global, us, gb, de, fr]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: steam
+  # Public review endpoint; requires a verified numeric appid.
+  enabled: false
+  type: marketplace
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 55
+  capabilities: [reviews]
+  rate_limit: { rpm: 20 }
+  markets: [global, us, gb, jp, de, fr, kr, cn]
+  languages: [en, ja, zh, de, fr, ko]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: world_bank
+  # Named indicator series; observation year is not a publication date.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 59
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global, cn, jp, kr, in, br, us, gb, de, fr]
+  languages: [en]
+  cache_ttl: 86400
+  max_queries_per_run: 1
+
+- name: sec_edgar
+  # Full-text filing metadata for US public companies.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 63
+  capabilities: [search]
+  rate_limit: { rpm: 10 }
+  markets: [us]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: polymarket
+  # Gamma public-search adapter implemented; endpoint still timed out in the
+  # 2026-11-25 probe, so it is not counted as verified.
+  enabled: false
+  type: secondary
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 45
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global, us]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+# --- Additional public sources: key-free registries, app store and publisher feeds ---
+- name: pubmed
+  # PubMed E-utilities esearch+esummary; journal pubdate is the anchor, epubdate kept apart.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 66
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global, us, gb, jp, cn]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: doaj
+  # DOAJ article search; journal year/month is the publication anchor.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 62
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: zenodo
+  # Zenodo records; publication_date preferred over record creation.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 60
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: datacite
+  # DataCite DOI metadata; published/issued, else doi_created (labelled).
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 60
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: open_library
+  # Open Library works; first_publish_year is year-precision and labelled.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 54
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global, us, gb]
+  languages: [en]
+  cache_ttl: 86400
+  max_queries_per_run: 1
+
+- name: internet_archive
+  # Internet Archive advancedsearch item metadata.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 54
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global, us]
+  languages: [en]
+  cache_ttl: 86400
+  max_queries_per_run: 1
+
+- name: clinicaltrials
+  # ClinicalTrials.gov v2; study first-posted date, last update kept apart.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 58
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global, us]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1
+
+- name: maven_central
+  # Maven Central Solr search; latest version timestamp (ms) is the anchor.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 57
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: nuget
+  # NuGet search plus registration entry for exact version published time.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 57
+  capabilities: [search]
+  rate_limit: { rpm: 30 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: rubygems
+  # RubyGems search plus per-gem document for version_created_at.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 56
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: docker_hub
+  # Docker Hub repository search plus detail for date_registered/last_updated.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 55
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: app_store
+  # iTunes Search API; app releaseDate anchor. Customer reviews need a numeric app id.
+  enabled: false
+  type: marketplace
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 66
+  capabilities: [search, reviews]
+  rate_limit: { rpm: 20 }
+  markets: [us, gb, jp, de, fr, kr, cn, in, br]
+  languages: [en, ja, de, fr, ko, zh]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: lemmy
+  # Lemmy federated post search on lemmy.world; ap_id is the canonical permalink.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 50
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: zenn
+  # Zenn public article search JSON; RSS feed kept as documented fallback.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 56
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [jp]
+  languages: [ja]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: note
+  # note.com public search JSON; canonical /{user}/n/{key} URL; RSS fallback.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 55
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [jp]
+  languages: [ja]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: itmedia
+  # ITmedia News RSS; local topic filtering (feed has no search parameter).
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 55
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [jp]
+  languages: [ja]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: sspai
+  # SSPAI RSS; local topic filtering (official feed, no server-side query).
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 53
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [cn]
+  languages: [zh]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: makuake
+  # Makuake crowdfunding RSS/Atom; local topic filtering.
+  enabled: false
+  type: official
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 52
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [jp]
+  languages: [ja]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: techmeme
+  # Techmeme curated tech-news feed; local topic filtering (no query API).
+  enabled: false
+  type: secondary
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 56
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 600
+  max_queries_per_run: 1
+
+- name: tiktok
+  # TikTok keyword search via ScrapeCreators (paid third-party API).
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY]
+  priority: 60
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: instagram
+  # ScrapeCreators reels search (paid third-party API).
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY]
+  priority: 61
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: threads
+  # ScrapeCreators Threads search (paid third-party API).
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY]
+  priority: 61
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: pinterest
+  # ScrapeCreators Pinterest search (paid third-party API).
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY]
+  priority: 58
+  capabilities: [search]
+  rate_limit: { rpm: 20 }
+  markets: [global, us]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: linkedin
+  # ScrapeCreators LinkedIn posts search (paid third-party API).
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY]
+  priority: 63
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: truthsocial
+  # Mastodon-compatible search with a user-supplied bearer token.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: true
+  credentials: [TRUTHSOCIAL_TOKEN]
+  priority: 50
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [us]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: meta_ad_library
+  # Meta Ad Library API (identity verification + access token).
+  enabled: false
+  type: secondary
+  cost: free
+  auth_required: true
+  credentials: [META_ACCESS_TOKEN]
+  priority: 55
+  capabilities: [search]
+  rate_limit: { rpm: 10 }
+  markets: [us, global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: stocktwits
+  # Public per-symbol stream; no credential, requires a ticker.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 52
+  capabilities: [search, comments]
+  rate_limit: { rpm: 20 }
+  markets: [us]
+  languages: [en]
+  cache_ttl: 600
+  max_queries_per_run: 1
+
+- name: digg
+  # Optional local digg-pp-cli; reported missing when the binary is absent.
+  enabled: false
+  tools: [digg-pp-cli]
+  type: secondary
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 48
+  capabilities: [search]
+  rate_limit: { rpm: 10 }
+  markets: [us, global]
+  languages: [en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: xiaohongshu
+  # User-authorized local MCP service (XHS_MCP_URL), loopback only.
+  enabled: false
+  type: community
+  cost: free
+  auth_required: true
+  credentials: [XHS_MCP_URL]
+  priority: 66
+  capabilities: [search, comments]
+  rate_limit: { rpm: 10 }
+  markets: [cn]
+  languages: [zh]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: telegram
+  # Public channel posts through ScrapeCreators; a channel list is mandatory.
+  # Auto-enabled only when both the key and TELEGRAM_SOURCES are present.
+  enabled: false
+  type: community
+  cost: paid
+  auth_required: true
+  credentials: [SCRAPECREATORS_API_KEY, TELEGRAM_SOURCES]
+  priority: 57
+  capabilities: [search, comments]
+  rate_limit: { rpm: 10 }
+  markets: [global]
+  languages: [en, ja, zh, de, fr, ko]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: trustpilot
+  # Reusing an existing Trustpilot CLI session requires explicit local opt-in.
+  # The adapter never starts a browser or initiates login.
+  enabled: false
+  tools: [trustpilot-pp-cli]
+  type: secondary
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 54
+  capabilities: [search, reviews]
+  rate_limit: { rpm: 10 }
+  markets: [global]
+  languages: [en, de, fr]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: amazon
+  # Paid Bright Data dataset route. Requires the CLI and an explicit key or
+  # CLI login; never enabled by a missing credential.
+  enabled: false
+  type: marketplace
+  cost: paid
+  auth_required: true
+  credentials: [BRIGHTDATA_API_KEY]
+  priority: 49
+  capabilities: [search, reviews]
+  rate_limit: { rpm: 6 }
+  markets: [us, global]
+  languages: [en]
+  cache_ttl: 1800
+  max_queries_per_run: 1
+
+- name: patents
+  # Anonymous USPTO Patent Public Search session: no key, no cookie.
+  enabled: true
+  type: secondary
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 44
+  capabilities: [search]
+  rate_limit: { rpm: 6 }
+  markets: [us, global]
+  languages: [en]
+  cache_ttl: 3600
+  max_queries_per_run: 1

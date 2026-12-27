@@ -13,9 +13,17 @@ from .resources import data_path
 from .source_catalog import load_source_catalog
 
 CONNECTORS = {
-    "arxiv", "bluesky", "devto", "github", "hacker_news", "hugging_face",
-    "package_registries", "qiita", "reddit", "semantic_scholar",
-    "product_hunt", "stack_overflow", "x", "youtube",
+    "amazon", "app_store", "arxiv", "ashby", "bluesky", "clinicaltrials",
+    "crates_io", "crossref", "datacite", "devto", "digg", "docker_hub", "doaj",
+    "github", "gitlab", "greenhouse", "hacker_news", "hugging_face",
+    "instagram", "internet_archive", "itmedia", "lemmy", "lever", "linkedin",
+    "makuake", "maven_central", "meta_ad_library", "note", "nuget",
+    "open_library", "openalex", "package_registries", "patents", "pinterest",
+    "polymarket", "pypi", "pubmed", "qiita", "reddit", "rubygems", "sec_edgar",
+    "semantic_scholar", "sspai", "steam", "stocktwits", "techmeme",
+    "telegram", "threads", "tiktok", "trustpilot", "truthsocial", "world_bank",
+    "product_hunt", "stack_overflow", "x", "xiaohongshu", "youtube", "zenodo",
+    "zenn",
 }
 
 
@@ -27,7 +35,7 @@ def build_report() -> dict:
     for entry in registry:
         name = entry["name"]
         missing = [key for key in entry.get("credentials", []) if not os.environ.get(key)]
-        tool = "yt-dlp" if name == "youtube" else None
+        tool = "yt-dlp" if name == "youtube" else next(iter(entry.get("tools", [])), None)
         tool_ready = bool(shutil.which(tool)) if tool else None
         if not entry.get("enabled"):
             state = "DISABLED"

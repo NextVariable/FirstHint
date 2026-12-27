@@ -66,6 +66,10 @@ def _build_parser(prog: str = "sourceglint") -> argparse.ArgumentParser:
                    help="Last publication date in a custom UTC window (inclusive).")
     p.add_argument("--max-rounds", type=int, choices=(1, 2, 3), default=None,
                    help="Adaptive research round cap (FirstHint and Vantage 3, legacy adaptive 2).")
+    p.add_argument("--source-inputs", default="{}", metavar="JSON",
+                   help='Public identifiers by connector, e.g. {"greenhouse":{"boards":["stripe"]}}')
+    p.add_argument("--paid-source-calls", type=int, default=0, metavar="N",
+                   help="Maximum metered source HTTP attempts, including retries (default 0).")
     p.add_argument("--research-timeout", type=float, default=90, metavar="SECONDS",
                    help="Discovery deadline for the built-in tools (default 90 seconds).")
     p.add_argument("--language", action="append", default=[], dest="languages",
@@ -211,6 +215,8 @@ def _main(argv: Sequence[str] | None, *, prog: str) -> int:
             adaptive=branded or args.adaptive,
             research_rounds=args.max_rounds or (3 if branded else 2),
             research_timeout_seconds=args.research_timeout,
+            source_inputs=json.loads(args.source_inputs),
+            paid_source_calls=0 if args.public_sources_only else args.paid_source_calls,
             opportunities=args.opportunities or (branded and not args.no_opportunities and requests_opportunities(args.query)),
             model=model,
             adapter_factory=adapter_factory,

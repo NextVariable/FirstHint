@@ -4,6 +4,9 @@ Python 3.10 compatibility is exercised by the public CI matrix; recommendation I
 
 ## 1.0.0b2 — FirstHint (苗头)
 
+- Restore the optional expanded registry and public discovery catalog. Recover
+  empty Reddit and YouTube routes even when another platform succeeded. Keep
+  the host-native default, existing round limits and zero metered calls by default.
 - Preserve multiword product names in Chinese comparisons, distinguish user pain
   from creator marketing and respect explicit opportunity deferrals.
 - Let an enabled host search recover a failed Reddit or YouTube route within

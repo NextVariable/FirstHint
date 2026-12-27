@@ -326,6 +326,13 @@ _TARGET_STATUSES = ["success", "no_results", "unavailable"]
 
 
 def _source_response_schema(name: str) -> dict:
+    reddit_candidates = {
+        "reddit_date_candidates": {
+            "type": "array", "maxItems": 6,
+            "items": {"type": "object", "additionalProperties": False, "required": ["url", "text"],
+                      "properties": {"url": {"type": "string"}, "text": {"type": "string", "maxLength": 600}}},
+        },
+    } if name == "host_web_search" else {}
     return {
         "type": "object",
         "required": ["type", "source", "searched_targets"],
@@ -335,6 +342,7 @@ def _source_response_schema(name: str) -> dict:
         "properties": {
             "type": {"const": "source_response"},
             "source": {"const": name},
+            **reddit_candidates,
             "error": {"type": "string", "minLength": 1},
             "results": {"type": "array", "items": {
                 "type": "object", "additionalProperties": False,
@@ -429,6 +437,12 @@ class StdioHostSource:
                 # Catalog enrichment must not make the original host bridge
                 # unusable. The final report will still show actual coverage.
                 message["target_warning"] = f"source catalog unavailable: {type(exc).__name__}"
+        if recovery == "reddit":
+            message["response_instruction"] += (
+                " For Reddit threads without a confirmed date, supply up to six "
+                "reddit_date_candidates with original URL and 35–600 characters of "
+                "verbatim post body. Omit these from results until verified."
+            )
         self.output_stream.write(json.dumps(message, ensure_ascii=False) + "\n")
         self.output_stream.flush()
         reply = _await_reply(self.input_stream, request_id=request_id)
@@ -503,4 +517,19 @@ class StdioHostSource:
                 ))
             except KeyError as exc:
                 raise AdapterInvalidResponse(self.name, f"missing result field: {exc}") from exc
+        candidates = response.get("reddit_date_candidates", [])
+        if recovery == "reddit" and candidates:
+            candidate_schema = message["response_schema"]["properties"]["reddit_date_candidates"]
+            if not jsonschema.Draft202012Validator(candidate_schema).is_valid(candidates):
+                self.limitations.append("Rejected malformed Reddit date candidates.")
+            else:
+                from .connectors._deep import date_reddit_threads
+                from .connectors._http import HttpError, StdlibHttpClient
+
+                try:
+                    dated = date_reddit_threads(StdlibHttpClient(max_attempts=1), candidates, plan, request)
+                    out.extend(row for row in dated if row.url not in {x.url for x in out})
+                    self.limitations.append(f"Matched public Reddit archive dates and text for {len(dated)} thread(s).")
+                except (HttpError, TimeoutError, ValueError, AttributeError, TypeError):
+                    self.limitations.append("Public Reddit archive date verification did not complete.")
         return out

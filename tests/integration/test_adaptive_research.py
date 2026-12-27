@@ -788,3 +788,80 @@ def test_recovery_host_keeps_only_original_platform():
     assert [t["name"] for t in json.loads(stream.getvalue())["targets"]] == ["reddit"]
     assert [r.url for r in rows] == ["https://www.reddit.com/r/example/42"]
     assert host.limitations
+
+
+@pytest.mark.parametrize("platform", ["reddit", "youtube"])
+@pytest.mark.parametrize("empty", [True, False])
+def test_missing_platform_recovers_even_after_another_platform_succeeds(platform, empty):
+    class CrossPlatform(ScriptedModel):
+        def complete_structured(self, *, task, payload, response_schema):
+            response = super().complete_structured(task=task, payload=payload, response_schema=response_schema)
+            if task == "research_planning":
+                response.payload["subquestions"][0]["preferred_sources"] = ["hacker_news", platform]
+            return response
+
+    def reply(name, request):
+        if name == platform:
+            return [] if empty else AdapterRateLimited(platform)
+        if name == "host_web_search":
+            assert request["query"].startswith(f"site:{platform}.com ")
+            return [replace(observation("reddit", native_id="2"), source=name,
+                            url=f"https://www.{platform}.com/post/2", text="A different user's account.")]
+        return [observation()]
+
+    _, _, calls, ledger = execute(
+        CrossPlatform(), reply, research_rounds=3,
+        sources=[source("hacker_news"), source(platform), source("host_web_search")],
+    )
+    assert [x[0] for x in calls] == ["hacker_news", platform, "host_web_search"]
+    assert len(ledger) == 2
+
+
+def test_empty_native_route_respects_round_limit_and_scoped_inputs():
+    def reply(name, request):
+        assert request["subreddits"] == ["example"]
+        return []
+
+    _, _, calls, _ = execute(
+        ScriptedModel(planned_source="reddit"), reply, research_rounds=1,
+        source_inputs={"reddit": {"subreddits": ["example"]}},
+        sources=[source("reddit"), source("host_web_search")],
+    )
+    assert [c[0] for c in calls] == ["reddit"]
+    with pytest.raises(ValueError, match="unsupported public source input"):
+        execute(ScriptedModel(), reply, source_inputs={"reddit": {"query": "override"}})
+
+
+def test_expanded_public_profile_resolves_without_credentials():
+    from sourceglint.application.runtime import default_adapter_factory
+    from sourceglint.pipeline.source_registry import load_registry
+    from sourceglint.health import build_report
+
+    available = {r["source"] for r in build_report()["sources"] if r["connector_implemented"]}
+    entries = load_registry(path=data_path("config", "sources-expanded.yaml")).entries
+    assert {"patents", "reddit", "youtube", "techmeme", "note", "app_store"} <= {e.name for e in entries}
+    for entry in entries:
+        assert entry.enabled and entry.cost == "free" and not entry.auth_required
+        assert entry.max_queries_per_run == 1
+        if entry.name != "host_web_search":
+            assert entry.name in available
+            assert default_adapter_factory(entry.name, {}, allow_credentials=False).name == entry.name
+
+
+def test_reddit_archive_enrichment_only_on_scoped_recovery(monkeypatch):
+    from sourceglint.connectors import _deep
+
+    seen = []
+    def dated(client, candidates, plan, request):
+        seen.append(candidates)
+        return [observation("reddit")]
+
+    monkeypatch.setattr(_deep, "date_reddit_threads", dated)
+    candidates = [{"url": "https://www.reddit.com/r/ai/comments/abc123/example/", "text": "a" * 50}]
+    reply = {"type": "source_response", "source": "host_web_search",
+             "results": [], "reddit_date_candidates": candidates}
+    for query in ("site:youtube.com video", "site:reddit.com video"):
+        host = StdioHostSource("host_web_search", io.StringIO(json.dumps(reply) + "\n"), io.StringIO())
+        rows = host.retrieve({}, {"query": query, "query_language": "en"})
+        assert bool(rows) == ("reddit" in query)
+    assert seen == [candidates]

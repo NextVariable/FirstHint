@@ -56,6 +56,8 @@ python3 -m venv .venv
 
 Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\firsthint.exe`。doctor 只检查本地准备情况。[混合配置](config/sources-hybrid.yaml)包含 GitHub、Reddit、Hacker News、YouTube、Qiita 和宿主网页搜索。实际覆盖受权限、限流、语言和样本影响，以当次访问记录为准。
 
+需要更广的连接器检索时，可在交互流程中使用[扩展配置](config/sources-expanded.yaml)和 `--public-sources-only`。它从 43 个公开连接器候选和宿主搜索中按题选源，沿用原有查询预算。部分渠道需要公司招聘板、应用 ID 或本地工具，详见[调用方法与限制](references/host-protocol.md)。计费接口默认零次。
+
 `firsthint` 命令默认自适应检索，最多三轮。旧 `sourceglint` 命令和 Python API 保留单轮默认值。见[调用示例](docs/examples/vantage-1.0.md)。以下状态只适用于完整流程。宿主直接研究不会自动生成账本或获得独立语义校验标记。
 
 <details>
