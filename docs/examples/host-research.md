@@ -1,8 +1,8 @@
 # 宿主研究示例 · Research with the host
 
-这三道题使用同一份 [Vantage 指引](../../SKILL.md)，各在独立会话中执行一次。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
+这三道题使用同一份 [Vantage 指引](../../SKILL.md)，各在独立会话中执行一次，用户洞察另有一次追问。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
 
-Three edited examples of the host workflow, each tried once. The first two required public web research. None used the Python pipeline. These cases illustrate the output and its limits.
+Three edited examples of the host workflow, each tried once, with one opportunity follow-up. The first two required public web research. None used the Python pipeline. These cases illustrate the output and its limits.
 
 ## 用户洞察 · Did the albums make it across?
 
@@ -15,6 +15,18 @@ Three edited examples of the host workflow, each tried once. The first two requi
 - **也有人迁移顺利**　一位用户报告已在树莓派和 NAS 上管理两人的照片数月，认为从 Google Photos 迁移比较轻松，immich-go 帮了大忙。[Hacker News，2025-09-08](https://news.ycombinator.com/item?id=45168323)
 
 **证据边界**　这里只选取日期和正文均可复核的片段。支持论坛里的问题报告不能估计发生率，已修复的问题也不能算成当前版本的缺陷。
+
+### 追问 · Is there a product opportunity?
+
+> 只用刚才的材料，提出一个最值得验证的小产品机会。
+
+**待验证假设**　迁移大量相册的人可能愿意用一份只读差异清单，快速判断哪些相册需要手动复查。先把问题收窄到相册归属，不把导航误读算成真实数据丢失。
+
+**为什么值得试**　[同一条讨论](https://github.com/simulot/immich-go/issues/677)里既有已修复的缺陷，也有人逐项查看后才分清自己的相册和别人分享的相册。现有工具升级或更清楚的界面提示，可能已能解决大部分困惑。
+
+**怎么推翻**　邀请 10 位近期迁移过相册的用户，用两组难度相近、已知差异的样本交叉比较手动核对和差异清单。若至少 6 人愿意用清单完成核对，且在不多漏报的前提下核对时间中位数减半，再做下一轮。若少于 3 人愿意用，放弃这项假设。其余结果暂不下结论。
+
+这些数字是建议的试验门槛。尚未招募、实测或验证付费意愿。上面的用户洞察在这里才扩展为机会假设。
 
 ## 竞品研究 · Where does review happen?
 
