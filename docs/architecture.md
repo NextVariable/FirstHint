@@ -28,11 +28,12 @@ Vantage 采用[智能体技能规范](https://agentskills.io/specification)中�
 
 ### Runtime and repository map
 
-The maintained entry points are `sourceglint` / `python -m sourceglint` and
-`from sourceglint.api import run_sourceglint`. The CLI and Skill both call that
-public API. A host supplies retrieval and structured reasoning; the Python
-engine validates evidence, applies the publication window, combines duplicates,
-resolves citation chains and renders the result.
+Ordinary research uses the host's search and reasoning. Supplied-only requests
+stay within the given evidence. Targeted connectors, reusable ledgers and
+separate checks can use the optional pipeline below. Only that pipeline
+produces engine status and support labels. The `vantage` command runs adaptive
+research. The `sourceglint` CLI, `python -m sourceglint` and
+`from sourceglint.api import run_sourceglint` remain available.
 
 ```text
 Query → request parser → retrieval → evidence ledger

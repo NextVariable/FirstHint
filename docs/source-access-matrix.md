@@ -1,6 +1,11 @@
 # Source coverage and access truth
 
-The product target is broad recent-information discovery, not a claim that every platform exposes a broad public API. `config/source_catalog.yaml` is the complete, machine-readable coverage catalog. `config/sources.yaml` is narrower and lists runtime sources that the engine can actually attempt.
+Ordinary [Vantage research](../SKILL.md) uses the host's available search and
+page tools. This matrix describes **optional runtime routes**. A page opened by
+the host does not certify direct API access. The [hybrid profile](../config/sources-hybrid.yaml)
+selects a subset for the interactive workflow. The broader `config/sources.yaml`
+lists runtime candidates and `config/source_catalog.yaml` includes discovery
+targets. Check the actual run before claiming coverage.
 
 ## Retrieval design
 

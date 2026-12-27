@@ -31,7 +31,6 @@ Run from the Skill folder in an interactive terminal:
   --ledger runs/research-unique-name/evidence.jsonl --no-opportunities --json
 ```
 
-
 Pass the query as safely quoted data. Choose a fresh, private ledger path for
 each run. Keep the session open and respond in order. Do not append a separate
 search round. If a user restricts platforms, check the registry before starting.
@@ -42,9 +41,9 @@ Add `--as-of` to pin the cutoff or `--window DAYS` to override the 30-day defaul
 only to preserve the user's scope. Add `--decision-support` only for an explicit
 question about implications, positioning, growth or actions. Replace `--no-opportunities` with `--opportunities`
 only if the user explicitly asks for opportunity hypotheses. Keep the validation
-test and disconfirming result with each hypothesis. To enable direct
-connectors, use `config/sources.yaml`; their capabilities and authorization
-vary by source. Do not import browser cookies or activate paid providers without
+test and disconfirming result with each hypothesis. For the broader connector registry, see `config/sources.yaml`.
+Review its scope and authorization before switching. Keep `--public-sources-only`
+unless the user explicitly authorizes credentialed routes. Do not import browser cookies or activate paid providers without
 authorization. Try at most one compliant alternate route after a source failure.
 
 Windows can invoke `vantage.exe` in the virtual environment’s `Scripts` directory.
@@ -91,7 +90,6 @@ end of that exchange rather than hoping the next frame is the right one.
 Read the emitted `host_contract` block in the JSON diagnostics for the exact
 recovery limits of the current run.
 
-
 With `--adaptive`, answer `research_planning` and `research_coverage` using the
 supplied instructions and schema. Submit one assessment per question. Keep
 firsthand feedback and counterevidence separate from direct support. Reuse
@@ -109,10 +107,18 @@ as high expected gain and cite the relevant lead IDs. If an exchange has
 reply is discarded by `request_id`; a legacy stream is closed after a timeout and
 stops accepting replies. Route coverage is distinct from final question coverage.
 
-Send each response as a single JSON line to the running process. A schema-invalid answer is reported by the bridge; inspect the next result or stop if the engine has no usable evidence. Do not add explanatory text to protocol lines. When the final `SkillResult` JSON appears, show `brief_markdown` and summarize material warnings or incomplete coverage. Say what is new, what was repeatedly discussed, what users actually said, and what the evidence cannot establish. `SUCCESS` means the required execution stages completed and a usable brief was produced. Read `delivery_level` for the output tier and `research_quality` for coverage. The source name `host_web_search` describes the retrieval route, not the original platform. Dated live checks currently cover Reddit public RSS, Hacker News, GitHub, keyless YouTube metadata through local `yt-dlp` (historical snapshot), Stack Overflow, DEV, Hugging Face, npm package search, Qiita and arXiv. The current default hybrid profile adds GitHub issues/PRs and dated comments, Reddit public-archive bodies/comments, and recent public YouTube captions. These are bounded samples with explicit failures; the dated historical snapshot does not certify these new paths. RSS alone does not include reliable engagement or full comment depth. X and Product Hunt have official-API adapters but still require provider tokens for live verification. Bluesky needs a revocable app password; Semantic Scholar needs an API key because anonymous calls proved rate-limited. LinkedIn, TikTok, Instagram, Discord and app-store data also have permission, ownership or paid-provider boundaries. Consult `docs/source-live-status.json` for the dated snapshot and re-run live tests after upstream changes. Do not claim direct platform access merely because public search found a page. A `NO_EVIDENCE` or `FAILED` status is not a market conclusion.
-
+Send each response as a single JSON line. Keep explanatory prose outside the
+stream. Inspect schema errors and the next request. Stop when the run ends.
 
 ## Deliver the result
+
+Read the final `SkillResult` and use its `brief_markdown` and material warnings.
+`SUCCESS` describes execution and delivery. Check `delivery_level` and
+`research_quality` separately. `NO_EVIDENCE` and `FAILED` cannot establish
+a market conclusion. Attribute web results to their original platforms.
+Do not report a direct connector hit for a page found via `host_web_search`.
+See [source access](../docs/source-access-matrix.md), the [historical snapshot](../docs/source-live-status.json)
+and [fallbacks](../docs/source-fallback-playbook.md) for coverage limits.
 
 Lead with the strongest supported finding in the user's language. Preserve
 the scope, evidence labels, original links and limitations of the generated
