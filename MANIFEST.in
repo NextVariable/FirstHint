@@ -1,7 +1,8 @@
-include LICENSE README.md README.zh-CN.md SKILL.md setup.py
+include LICENSE README.md README.zh-CN.md SKILL.md setup.py CONTRIBUTING.md CHANGELOG.md
 recursive-include config *.yaml
 recursive-include schemas *.json
 recursive-include docs *.md *.json
+recursive-include docs/examples *.jsonl
 recursive-include scripts *.py *.sh
 recursive-include tests *.py *.json *.jsonl *.yaml *.md
 recursive-include src/sourceglint *.md

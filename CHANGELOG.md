@@ -2,6 +2,15 @@
 
 Python 3.10 compatibility is exercised by the public CI matrix; recommendation ID construction avoids syntax that requires Python 3.12.
 
+## Unreleased — Agent Skill on main
+
+- Research market changes, user needs and competitors with host tools by default.
+  Keep supplied-source checks scoped and opportunity hypotheses opt-in.
+- Load the interactive protocol only for targeted connector use, reproducible
+  research or separate verification. The Python CLI/API and their defaults are unchanged.
+- Separate [current examples](docs/examples/host-research.md) from [archived runs](docs/README.md).
+  Record the checkout SHA alongside the package version for comparisons.
+
 ## 1.0.0b1 — beta
 
 - Add request/response correlation to the default STDIO host. Timed-out replies

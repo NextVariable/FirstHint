@@ -2,7 +2,7 @@
 
 **Market Intelligence & Opportunity Discovery Agent Skill**
 
-[简体中文](README.zh-CN.md) · [Research cases](docs/README.md) · [How the Skill works](SKILL.md)
+[简体中文](README.zh-CN.md) · [See a brief](docs/examples/host-research.md) · [Research cases](docs/README.md) · [How the Skill works](SKILL.md)
 
 Ask a market question. Vantage looks for recent changes, firsthand user experiences and competitive signals across relevant platforms. It links findings to dated originals and shows where the evidence runs out. Ask explicitly to turn a finding into a testable product opportunity.
 
@@ -12,9 +12,11 @@ Built for founders, product managers, product marketers, GTM teams, consultants 
 
 ### What a finding looks like
 
+Why did some people moving from Google Photos to Immich report missing albums? One problem was fixed in the import tool. Another user discovered that the sidebar showed only three albums. Another account described a smooth migration. [Read the reports, correction and counterexample](docs/examples/host-research.md).
+
 In a [recorded Japan study](docs/examples/beta-final-2026-11-24/demand.md), one author checked how numbers were interpreted against the recording or other materials. Another reported barely editing internal meeting notes. These accounts suggest a follow-up question about **which details people recheck**. Four retained records could not establish how common the problem was.
 
-This is an edited summary of the November 2026 Beta run. [Read the account](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [See the counterexample](https://note.com/shikigami_hr/n/n3ad70648994c)
+The Japan example is an edited summary of the November 2026 Beta run. [Read the account](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [See the counterexample](https://note.com/shikigami_hr/n/n3ad70648994c)
 
 | Question to try | What to look for |
 | --- | --- |
@@ -52,13 +54,17 @@ On Windows use `.venv\Scripts\python.exe` and `.venv\Scripts\vantage.exe`. Docto
 
 The `vantage` CLI uses adaptive research with up to three rounds. The legacy `sourceglint` CLI and Python API retain single-pass defaults. See [worked requests](docs/examples/vantage-1.0.md). The statuses below apply only to pipeline results. Host-only briefs have no automatic ledger or independent semantic check.
 
-### Status and trust
+<details>
+<summary>How to interpret pipeline results</summary>
+
 
 - `status`: `SUCCESS` means the required execution stages completed and a usable brief was produced; `PARTIAL` means usable output with a degraded stage; `NO_EVIDENCE` means no usable evidence; `FAILED` means the run did not complete. `SUCCESS` never implies full coverage or research quality.
 - `delivery_level`: `full_brief`, `evidence_backed_brief`, `evidence_only_report` or `no_evidence`. It describes the deliverable, not the status.
 - `research_quality`: a separate coverage verdict (`ADEQUATE`, `LIMITED` or `NOT_ASSESSED`). A brief cannot upgrade it.
 - The JSON makes `execution_status` explicit while preserving the legacy `status`. Each factual finding carries an evidence support state: `supported` (the quote occurs verbatim in the cited item), `verified` (additionally passed the separate semantic check), `partial` (only part of the statement is quoted), `vendor_only` (only vendor material supports it) or `unverified` (support could not be established). A valid but unrelated evidence id, a stitched quotation, or a vendor claim of independent testing is rejected — never promoted to a verified fact.
 - Industry, demand and competitive research are the core. Opportunity hypotheses and product recommendations are generated only when explicitly requested.
+
+</details>
 
 ## Versions and documentation
 

@@ -1,9 +1,9 @@
 # Vantage 1.0 research examples
 
-Install the complete Skill, then give your host one natural-language request.
-The Skill uses the `vantage` CLI and the host's search and reasoning. The
-examples below describe the requested deliverable. They do not promise that
-the sources will contain enough evidence to complete it.
+These prompts still work with the [current Skill](../../SKILL.md). Ordinary
+research uses host search. The [recorded host run](#recorded-host-run) used the
+1.0 CLI workflow, now optional. Request a fresh evidence ledger to exercise that
+workflow. Output depends on the available sources.
 
 ## Industry intelligence
 

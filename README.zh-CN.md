@@ -2,7 +2,7 @@
 
 **市场情报与机会发现 Agent Skill**
 
-[English](README.md) · [研究案例](docs/README.md) · [Skill 工作方式](SKILL.md)
+[English](README.md) · [简报示例](docs/examples/host-research.md) · [研究案例](docs/README.md) · [Skill 工作方式](SKILL.md)
 
 提出一个具体的市场问题。Vantage 会主动跨平台寻找行业变化、用户亲历和竞品动态，把重要发现和原始出处放在一起，说明哪些判断还缺证据。需要探索产品机会时，再让它提出能被验证或推翻的假设。
 
@@ -10,11 +10,13 @@
 
 > $vantage 日本用户用 AI 会议助手做完纪要后，还会手动核对哪些内容？查最近 60 天的日文原帖，也找找几乎不用返工的例子。
 
-### 一条实际发现
+### 从用户原文到研究发现
+
+用户从 Google Photos 迁到 Immich，照片都在，为什么有人说相册丢了？查到的反馈里，有人遇到旧版导入问题，有人只看到了导航栏显示的前三个相册，还有人说迁移很顺利。[查看用户原帖、后续更正和反例](docs/examples/host-research.md)。
 
 在[日本市场研究](docs/examples/beta-final-2026-11-24/demand.md)中，一位作者会回听录音或对照资料，检查工具对数字的解读。另一位作者说，部门内部纪要几乎不需要手改。两种体验可以同时成立。**用户会在哪些细节上回听原音？** 这值得继续追问。已保留的四条记录还不足以判断这种需求有多普遍。
 
-以上根据 2026 年 11 月 Beta 研究记录整理。[数字核对原文](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [较少返工的反例](https://note.com/shikigami_hr/n/n3ad70648994c)
+日本案例根据 2026 年 11 月 Beta 研究记录整理。[数字核对原文](https://note.com/m_aicreator04/n/n7eedb95d2d05) · [较少返工的反例](https://note.com/shikigami_hr/n/n3ad70648994c)
 
 | 还可以问什么 | 研究重点 |
 | --- | --- |
@@ -52,13 +54,17 @@ Windows 使用 `.venv\Scripts\python.exe` 和 `.venv\Scripts\vantage.exe`。doct
 
 `vantage` 命令默认自适应检索，最多三轮。旧 `sourceglint` 命令和 Python API 保留单轮默认值。见[调用示例](docs/examples/vantage-1.0.md)。以下状态只适用于完整流程。宿主直接研究不会自动生成账本或获得独立语义校验标记。
 
-### 状态与可信度
+<details>
+<summary>如何解读完整流程的状态和可信度</summary>
+
 
 - `status`：`SUCCESS` 表示必要执行阶段已完成且有可用简报；`PARTIAL` 表示有可用输出但有阶段降级；`NO_EVIDENCE` 表示没有可用证据；`FAILED` 表示执行失败。`SUCCESS` 不等于覆盖完整或质量合格。
 - `delivery_level`：`full_brief`、`evidence_backed_brief`、`evidence_only_report` 或 `no_evidence`，表示交付层级，不替代 `status`。
 - `research_quality`：独立的覆盖规则结论（`ADEQUATE`、`LIMITED` 或 `NOT_ASSESSED`），不能由简报成功反推。
 - JSON 同时提供 `execution_status` 和兼容字段 `status`。每条事实性发现附带证据支持状态：`supported`（引文可在所引来源中逐字定位）、`verified`（另经宿主语义支持校验）、`partial`（只能支持部分陈述）、`vendor_only`（仅有厂商材料支持）或 `unverified`（无法确认）。合法但无关的引用、拼接引文和厂商自称的“独立测试”都会被拒绝，不会被标为已验证事实。
 - 行业、需求与竞争研究是基础能力；机会发现和产品建议只在明确请求时生成。
+
+</details>
 
 ## 版本和文档
 

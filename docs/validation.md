@@ -6,6 +6,20 @@ Offline tests, independent installation, live source access and report quality
 are separate acceptance levels. Passing tests does not certify complete retrieval
 or current access to every platform.
 
+## Skill 行为复核 · Check the Skill separately
+
+在新会话中分别运行[两道示例题](examples/host-research.md)，只提供问题和原始材料，隐藏答案。再用一个未公开答案的新主题复测。记录提交、工具调用、实际取得的来源、首份可用回答时间以及未回答项。评估时先看是否答对、来源是否支持判断，再看速度。
+
+| Request | Inspect the actual actions and answer |
+| --- | --- |
+| Supplied evidence only | No outside retrieval or setup. Check the cutoff, corrections, shared buyer and incompatible metrics. |
+| Ordinary comparison | Search both subjects, check dated originals and answer by dimension. No mandatory CLI. Missing coverage stays unknown. |
+| User research | Inspect firsthand accounts and contrary experiences. Do not count reposts as separate users. No unsolicited advice. |
+| Explicit opportunity | Identify the observed workaround, disconfirming test and source. Decline unsupported extrapolations. |
+| Requested ledger | Check for a fresh export and matching citations or an explicit failure. A host-only answer cannot pass the export check. |
+
+For a comparison, use the same model, permissions, time window and budget in fresh sessions. Give each arm the same raw question. Record timeouts in the main results and retries separately. Do not infer a quality or speed advantage from a single run.
+
 ## 本地检查 · Local checks
 
 ```sh
