@@ -16,7 +16,7 @@ Formerly Vantage. Invoke the updated Skill with `$firsthint`. When upgrading, re
 
 ### What a finding looks like
 
-Why did some people moving from Google Photos to Immich report missing albums? One problem was fixed in the import tool. Another user discovered that the sidebar showed only three albums. Another account described a smooth migration. [Read the reports, correction and counterexample](docs/examples/host-research.md).
+**Zero upload errors. Why did one album shrink from 620 to 493 photos?** A user found that some files had arrived without their album links. Check the original report and the follow-ups before deciding whether to rewrite the importer. [See the evidence and a same-question Codex comparison](docs/examples/host-research.md).
 
 In a [recorded Japan study](docs/examples/beta-final-2026-11-24/demand.md), one author checked how numbers were interpreted against the recording or other materials. Another reported barely editing internal meeting notes. These accounts suggest a follow-up question about **which details people recheck**. Four retained records could not establish how common the problem was.
 

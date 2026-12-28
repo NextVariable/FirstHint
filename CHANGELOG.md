@@ -2,6 +2,15 @@
 
 Python 3.10 compatibility is exercised by the public CI matrix; recommendation ID construction avoids syntax that requires Python 3.12.
 
+## Unreleased
+
+- Allocate the existing retrieval budget across subquestions and original
+  publishing platforms. Respect explicit subreddit scope in recovery.
+- Prefer local user accounts for demand research. Read bounded public excerpts
+  on note and Zenn, and rank title matches first in arXiv results.
+- Retain recent follow-ups in busy GitHub issues and check whether conflicting
+  counts refer to the same thing. See the [photo migration comparison](docs/examples/host-research.md).
+
 ## 1.0.0b2 — FirstHint (苗头)
 
 - Restore the optional expanded registry and public discovery catalog. Recover

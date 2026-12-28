@@ -58,6 +58,31 @@ REDDIT_RSS_SEARCH_URL = "https://www.reddit.com/search.rss"
 DEFAULT_MAX_PER_QUERY = 20
 
 
+def _subreddit_scope(request) -> tuple[str, ...]:
+    """Reject malformed scopes before I/O. Never fall back to all of Reddit."""
+    if "subreddits" not in request:
+        return ()
+    raw = request["subreddits"]
+    if not isinstance(raw, (list, tuple)) or not 1 <= len(raw) <= 10:
+        raise AdapterInvalidResponse(SOURCE_NAME, "expected 1–10 subreddit names")
+    names = []
+    for item in raw:
+        match = re.fullmatch(r"(?:/?r/)?([a-zA-Z0-9_]{2,32})", item.strip() if isinstance(item, str) else "")
+        if not match or match[1].lower() in {"all", "popular", "friends", "mod"}:
+            raise AdapterInvalidResponse(SOURCE_NAME, "invalid subreddit name")
+        names.append(match[1].lower())
+    return tuple(dict.fromkeys(names))
+
+
+def _in_subreddits(permalink, label, scope) -> bool:
+    if not scope:
+        return True
+    match = re.match(r"^(?:https?://(?:(?:www|old|new)\.)?reddit\.com)?/r/([a-z0-9_]+)/comments/",
+                     permalink, re.IGNORECASE)
+    return bool(match and match[1].lower() in scope and
+                (not label or str(label).lower().removeprefix("r/") == match[1].lower()))
+
+
 # ---------- token cache -------------------------------------------------
 
 
@@ -143,6 +168,7 @@ class RedditAdapter:
         request: Mapping[str, object],
     ) -> list[RawSourceResult]:
         self.limitations.clear()
+        scope = _subreddit_scope(request)
         client_id = (self.client_id or "").strip()
         client_secret = (self.client_secret or "").strip()
         query = compact_search_query(str(request.get("query") or ""))
@@ -168,9 +194,9 @@ class RedditAdapter:
         if not client_id or not client_secret:
             if self.allow_keyless_rss:
                 if not self.include_archive:
-                    return self._retrieve_rss(query, language, market, limit)
+                    return self._retrieve_rss(query, language, market, limit, scope)
                 try:
-                    parents = self._retrieve_rss(query, language, market, limit)
+                    parents = self._retrieve_rss(query, language, market, limit, scope)
                 except (AdapterUnavailable, AdapterRateLimited, AdapterTimeout, AdapterInvalidResponse) as exc:
                     parents = []
                     self.limitations.append(f"Reddit RSS unavailable: {type(exc).__name__}; using public archive")
@@ -192,9 +218,8 @@ class RedditAdapter:
         from urllib.parse import quote_plus
 
         q = quote_plus(query)
-        url = (
-            f"{REDDIT_SEARCH_URL}?q={q}&limit={limit}&sort=new&restrict_sr=&type=link,sr"
-        )
+        search = f"https://oauth.reddit.com/r/{'+'.join(scope)}/search" if scope else REDDIT_SEARCH_URL
+        url = f"{search}?q={q}&limit={limit}&sort=new&restrict_sr={'on' if scope else ''}&type=link,sr"
         headers = {
             "Authorization": auth_header,
             "User-Agent": "sourceglint:research:v0.2 (by /u/gtm-research)",
@@ -282,6 +307,8 @@ class RedditAdapter:
             permalink = str(inner.get("permalink") or "").strip()
             author = str(inner.get("author") or "").strip()
             subreddit = str(inner.get("subreddit") or "").strip()
+            if scope and (not permalink.startswith("/r/") or not _in_subreddits(permalink, subreddit, scope)):
+                continue
             url_field = str(inner.get("url") or "").strip()
             selftext = str(inner.get("selftext") or "").strip()
 
@@ -295,7 +322,7 @@ class RedditAdapter:
             if title == "[deleted]" or author == "[deleted]" or author == "[removed]":
                 continue
 
-            final_url = url_field or f"https://www.reddit.com{permalink}"
+            final_url = f"https://www.reddit.com{permalink}" if scope or not url_field else url_field
             created = _utc_iso_from_unix(inner.get("created_utc"))
             if not created:
                 # Unknown timestamp: skip (Closeout §3: omit, do not
@@ -341,6 +368,7 @@ class RedditAdapter:
         language: str,
         market: str,
         limit: int,
+        scope: tuple[str, ...] = (),
     ) -> list[RawSourceResult]:
         from urllib.parse import urlencode
 
@@ -351,7 +379,12 @@ class RedditAdapter:
                 self.sleep_provider(wait)
                 now = self.monotonic_provider()
         self._last_rss_request_at = now
-        url = f"{REDDIT_RSS_SEARCH_URL}?{urlencode({'q': query, 'sort': 'relevance', 't': 'month'})}"
+        search = REDDIT_RSS_SEARCH_URL
+        params = {"q": query, "sort": "relevance", "t": "month"}
+        if scope:
+            search = f"https://www.reddit.com/r/{'+'.join(scope)}/search.rss"
+            params["restrict_sr"] = "on"
+        url = f"{search}?{urlencode(params)}"
         try:
             response = self.http_client.request(
                 url,
@@ -396,8 +429,8 @@ class RedditAdapter:
             permalink = str(link.get("href") if link is not None else "").strip()
             title = str(entry.findtext("a:title", default="", namespaces=atom)).strip()
             published_at = str(
-                entry.findtext("a:updated", default="", namespaces=atom)
-                or entry.findtext("a:published", default="", namespaces=atom)
+                entry.findtext("a:published", default="", namespaces=atom).strip()
+                or entry.findtext("a:updated", default="", namespaces=atom)
             ).strip()
             author = str(
                 entry.findtext("a:author/a:name", default="", namespaces=atom)
@@ -412,7 +445,9 @@ class RedditAdapter:
             text = re.sub(r"<[^>]+>", " ", html.unescape(content))
             text = re.sub(r"\s+", " ", text).strip()
             category = entry.find("a:category", atom)
-            subreddit = str(category.get("term") if category is not None else "").strip()
+            subreddit = str(category.get("term", "") if category is not None else "").strip()
+            if not _in_subreddits(permalink, subreddit, scope):
+                continue
             output.append(
                 RawSourceResult(
                     source=self.source_name,

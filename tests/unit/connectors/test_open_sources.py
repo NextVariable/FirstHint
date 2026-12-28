@@ -252,3 +252,24 @@ def test_open_source_topic_guard_excludes_unrelated_upstream_results(adapter, da
     http = StubHttp(dataset)
     rows = adapter(http_client=http, require_topic_match=True).retrieve(PLAN, {**REQUEST, "query": query})
     assert [row.source_native_id for row in rows] == ["2"]
+
+
+def test_arxiv_prefers_subject_in_title_and_respects_explicit_window_end():
+    from urllib.parse import unquote_plus
+
+    atom = b'''<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+      <entry><id>http://arxiv.org/abs/2609.12345v1</id><title>Quantum calculation</title>
+        <summary>We used AI agents.</summary><published>2026-09-20T12:00:00Z</published></entry>
+      <entry><id>http://arxiv.org/abs/2609.11111v1</id><title>Evaluating AI Agents</title>
+        <summary>Benchmarks</summary><published>2026-09-19T12:00:00Z</published>
+        <arxiv:primary_category term="cs.AI" /></entry>
+    </feed>'''
+    http = StubHttp(body=atom)
+    plan = {"time_window": {"start": "2026-09-02T00:00:00Z", "end": "2026-09-21T12:15:00Z"}}
+    rows = ArxivAdapter(http).retrieve(plan, {**REQUEST, "limit": 1})
+    assert [r.title for r in rows] == ["Evaluating AI Agents"]
+    assert rows[0].raw_metadata["primary_category"] == "cs.AI"
+    assert "submittedDate:[202609020000 TO 202609211215]" in unquote_plus(http.calls[0])
+    assert "max_results=2" in http.calls[0]
+    rows = ArxivAdapter(http).retrieve(plan, REQUEST)
+    assert rows[1].title == "Quantum calculation"

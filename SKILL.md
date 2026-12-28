@@ -34,9 +34,13 @@ Default to the last 30 days for new research. Honor explicit cutoffs, time zones
 markets, budgets and allowed sources. Use local search terms and original product
 names. Choose sources by the question. Search independent angles in parallel
 when practical. For broad discovery, open with distinct searches for independent
-evidence: first-party changes, community accounts and a topic-specific source
-(e.g. app reviews, developer issues, local forums or hiring boards). Choose
-relevant platforms, not a fixed list. If results cluster on one platform, use
+evidence: first-party changes, community accounts and a topic-specific source.
+Use the platform where the work happens. For developer tools, pair release
+notes with GitHub issue replies and HN or Stack Overflow. For consumer products,
+pair store reviews with creator or support threads. For a local market, search
+local accounts in their own words (e.g. note, Qiita or Zenn in Japan) alongside
+local product docs. Trace a workaround to its limits before inferring a gap.
+Choose relevant platforms, not a fixed list. If results cluster on one platform, use
 a remaining search on another before concluding. Respect single-source requests,
 exclude mirrors and never widen the time window to fill a quota.
 Use public access by default. Never import cookies or activate
@@ -56,7 +60,10 @@ paid access without authorization.
   and denominators. Deduplicate reposts by original event and count customers
   by the requested buying entity.
 
-Inspect originals. A recent repost cannot date an old event. Keep undated
+Read past the opening post. Check later corrections by the same user, maintainer
+replies and version dates within the cutoff. When counts disagree, check what
+each number measures and whether the underlying items were individually matched.
+A recent repost cannot date an old event. Keep undated
 background outside the window. If a route stalls, try a relevant alternative
 within scope. Stop when further retrieval is unlikely to change the answer.
 If Reddit or YouTube fails or yields no usable records, even when other sources

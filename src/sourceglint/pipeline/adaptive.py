@@ -318,7 +318,7 @@ class AdaptiveResearch:
 
     def __init__(self, model: Any, plan: Mapping[str, Any], sources: Sequence[dict],
                  *, budget: ResearchBudget | None = None, opportunities: bool = False,
-                 deadline: float | None = None):
+                 deadline: float | None = None, scoped_sources: Sequence[str] = ()):
         self.model = model
         self.budget = budget or ResearchBudget()
         # Never let research run past the caller's reserved synthesis window.
@@ -329,7 +329,9 @@ class AdaptiveResearch:
         self.plan = {**plan, "budget": self.budget.to_dict(), "stop_conditions": list(STOP_CONDITIONS),
                      "opportunity_requested": opportunities}
         self.sources = list(sources)
-        self.seen: set[tuple[str, str, str]] = set()
+        self.scoped_sources = frozenset(scoped_sources)
+        # Keep the planned order and original spelling for bounded host recovery.
+        self.seen: dict[tuple[str, str, str], RetrievalPlan] = {}
         self.seen_compact: set[tuple[str, str, str]] = set()
         self.source_counts: Counter[str] = Counter()
         self.rounds: list[dict] = []
@@ -414,7 +416,7 @@ class AdaptiveResearch:
             self.rejected_routes += 1
             self.route_rejections["route_budget"] += 1
             return False
-        self.seen.add(query_key(route))
+        self.seen[query_key(route)] = route
         self.seen_compact.add(_compact_key(route))
         self.source_counts[route.source] += 1
         return True
@@ -509,13 +511,17 @@ class AdaptiveResearch:
             "followup_rule": "Follow up only on gaps, missing platform evidence or high-gain leads.",
         }
         initial = []
-        for question in self.plan["subquestions"] if response else ():
-            preferences = self.plan.get("source_priorities") or []
+        questions = self.plan["subquestions"] if response else ()
+        preferences = self.plan.get("source_priorities") or []
+        extras = self._complements() if self.budget.rounds >= 3 and len(questions) >= 2 else []
+        for question in questions:
             recommended = question["preferred_sources"]
             names = sorted(recommended, key=lambda name: preferences.index(name) if name in preferences else len(preferences))
-            if initial and not preferences:
+            if not preferences:
+                names.extend(name for _, candidate, name in extras
+                             if candidate["id"] == question["id"] and name not in recommended)
                 names.sort(key=lambda name: self.source_counts[name] > 0)
-            names.extend(entry["name"] for entry in self.eligible if entry["name"] not in recommended)
+            names.extend(entry["name"] for entry in self.eligible if entry["name"] not in names)
             for name in names:
                 route = self._route(question["query"], question["language"], name)
                 if self._claim(route):
@@ -523,8 +529,8 @@ class AdaptiveResearch:
                     break
         # One broad question may have several complementary preferred sources.
         # Use the existing first pass, without another planning call.
-        if response and len(initial) == 1 and len(self.plan["subquestions"]) == 1:
-            question = self.plan["subquestions"][0]
+        if len(initial) == 1 and len(questions) == 1:
+            question = questions[0]
             for name in question["preferred_sources"]:
                 if len(initial) >= 3:
                     break
@@ -533,57 +539,66 @@ class AdaptiveResearch:
                 route = self._route(question["query"], question["language"], name)
                 if self._claim(route):
                     initial.append(route)
-        # A three-round, multi-question run can afford complementary routes in
-        # the first pass. Breadth here is cheaper than an extra follow-up round
-        # and stops the plan from spending its initial budget on two narrow
-        # sources. Host-mediated "web" routes are excluded: they dominate wall
-        # clock, so their count stays whatever the planner chose.
-        if response and self.budget.rounds >= 3 and len(self.plan["subquestions"]) >= 2:
-            for question in self.plan["subquestions"]:
-                if len(initial) >= INITIAL_LIMIT:
-                    break
-                for entry in self.eligible:
-                    if len(initial) >= INITIAL_LIMIT:
-                        break
-                    if entry.get("type") == "web":
-                        continue
-                    route = self._route(question["query"], question["language"], entry["name"])
-                    # Complement existing coverage without counting internal
-                    # repeats as planner rejections.
-                    if route is None or query_key(route) in self.seen:
-                        continue
-                    if self._claim(route):
-                        initial.append(route)
+        # Share the same six slots across questions. Never use registry order
+        # alone to pick every extra source for the first question.
+        if extras and len(initial) < INITIAL_LIMIT:
+            self._add_breadth(initial, (
+                self._route(q["query"], q["language"], name) for _, q, name in extras
+                if self.source_counts[name] < self._limit(name)
+            ))
         if not initial:
             if response:
                 self.planning_status = "fallback_routes"
-            # Prefer source breadth over spending the entire first pass on one route.
-            deferred = []
-            for route in fallback:
-                if self.source_counts[route.source]:
-                    deferred.append(route)
-                    continue
-                if self._claim(route):
-                    initial.append(route)
-                if len(initial) == INITIAL_LIMIT:
-                    break
-            for route in deferred:
-                if len(initial) == INITIAL_LIMIT:
-                    break
-                if self._claim(route):
-                    initial.append(route)
+            self._add_breadth(initial, fallback)
         return initial
+
+    def _complements(self):
+        """Prefer each question's named sources, then matching public search routes."""
+        candidates = []
+        for question in self.plan["subquestions"]:
+            names = list(dict.fromkeys([*(self.plan.get("source_priorities") or ()), *question["preferred_sources"]]))
+            tiers = {t.split("_", 1)[1] for t in question["evidence_requirements"]["preferred_tiers"]}
+            for index, entry in enumerate(self.eligible):
+                name = entry["name"]
+                if (entry["type"] == "web" or name == "host_web_search" or entry["cost"] != "free"
+                        or entry["auth_required"] or question["language"] not in entry["languages"]):
+                    continue
+                if name in {"lever", "ashby", "greenhouse", "steam", "world_bank"} and name not in self.scoped_sources:
+                    continue
+                if name not in names and (entry["type"] not in tiers or "search" not in entry["capabilities"]):
+                    continue
+                rank = (name not in names, names.index(name) if name in names else index, question["priority"])
+                candidates.append((rank, question, name))
+        return sorted(candidates, key=lambda row: row[0])
+
+    def _add_breadth(self, initial, candidates):
+        """Try a new source before spending a second slot on one connector."""
+        deferred = []
+        for route in candidates:
+            if len(initial) >= INITIAL_LIMIT:
+                return
+            if route is None or _compact_key(route) in self.seen_compact:
+                continue
+            if self.source_counts[route.source]:
+                deferred.append(route)
+            elif self._claim(route):
+                initial.append(route)
+        for route in deferred:
+            if len(initial) >= INITIAL_LIMIT:
+                break
+            if self._claim(route):
+                initial.append(route)
 
     def assess(self, evidence: Sequence[dict], *, blocked: set[str], host_gaps: Sequence[str],
                allow_search: bool, min_new_relevance: bool = False,
                absence_observations: Sequence[Mapping[str, object]] = ()) -> list[RetrievalPlan]:
         questions = self.plan["subquestions"]
         absence_context = AbsenceContext.from_observations(absence_observations)
-        # Sample across source routes before taking a second item from any route.
+        # A single host route can contain many distinct publishing platforms.
         counts: Counter[str] = Counter()
         ranked = []
         for item in evidence:
-            name = str(item.get("source", ""))
+            name = original_platform(str(item.get("url", "")))
             ranked.append((counts[name], item))
             counts[name] += 1
         sample = [item for _, item in sorted(ranked, key=lambda row: row[0])[:ASSESSMENT_SAMPLE]]
@@ -790,17 +805,23 @@ class AdaptiveResearch:
     def _recover_missing_platforms(self, evidence, blocked, routes):
         """One host lookup per attempted but uncovered platform, within normal caps."""
         host = "host_web_search"
-        if host in blocked or not any(s["name"] == host for s in self.eligible):
+        if host in blocked or not any(s["name"] == host and s["cost"] == "free" and not s["auth_required"]
+                                      for s in self.eligible):
             return
         covered = {original_platform(str(row.get("url", ""))).lower() for row in evidence}
         attempted = {r["source"] for batch in self.rounds for r in batch["routes"]} | blocked
-        for source, language, query in sorted(self.seen):
-            if source not in {"reddit", "youtube"} or source not in attempted or source in covered:
+        for native in tuple(self.seen.values()):
+            source = native.source
+            if self.source_counts[host] >= self._limit(host) or len(routes) >= FOLLOWUP_LIMIT:
+                break
+            # A broad site search cannot enforce a user's subreddit restriction.
+            if (source not in {"reddit", "youtube"} or source not in attempted
+                    or source in self.scoped_sources or source in covered):
                 continue
             prefix = f"site:{source}.com "
             if any(s == host and q.startswith(prefix) for s, _, q in self.seen):
                 continue
-            route = self._route(query, language, host)
+            route = self._route(native.query, native.query_language, host)
             if route is not None:
                 route = replace(route, query=prefix + route.query)
                 if self._claim(route):

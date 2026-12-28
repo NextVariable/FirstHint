@@ -32,6 +32,21 @@ biases; provider failures and incomplete coverage must still be disclosed.
 | User-authorized/private | Discord, Telegram and private communities | Only content the user has authorized through a bot, MCP connector, browser session or export. No broad private-community search is claimed. |
 | Owner-only official API | App Store Connect and Google Play Developer reviews | High-quality access for the user's own app. Competitor reviews require public store pages or a separately licensed provider. |
 
+### Limits seen in public runs
+
+Recent direct probes have encountered Reddit RSS 404s and an unavailable
+archive, YouTube throttling, OpenAlex 429s and non-JSON Steam responses.
+A host search can still lead to an original post or video. Record that path
+separately. A working host page does not change the direct probe outcome.
+The expanded profile allows one query per source, including the host. If the
+host slot was already used, the engine cannot promise another recovery query.
+An explicit subreddit scope also rules out automatic site-wide recovery.
+
+For note and Zenn, one query can check up to three result pages and read up
+to two public articles within the retrieval deadline. The publication window
+still applies. Treat a search hit with only a title as a lead. Check the article
+and its author before using a passage as firsthand testimony.
+
 ## Important platform boundaries
 
 - YouTube has official search and comment endpoints, but search requires a project/API key and quota. The current built-in route uses local `yt-dlp` for public metadata and bounded public timed-caption retrieval, does not read browser cookies, and does not download media.

@@ -434,6 +434,97 @@ def test_three_round_multi_question_run_uses_local_source_breadth():
     assert {call[0] for call in calls} == {"hacker_news", "reddit"}
 
 
+class ComplementaryQuestions(ScriptedModel):
+    def complete_structured(self, *, task, payload, response_schema):
+        result = super().complete_structured(task=task, payload=payload, response_schema=response_schema)
+        if task == "research_planning":
+            question = result.payload["subquestions"][0]
+            question["preferred_sources"] = ["hacker_news", "devto", "lemmy"]
+            result.payload["subquestions"].append({
+                **question, "priority": 2, "question": "What alternatives did users try?",
+                "query": "AI product alternatives", "preferred_sources": ["hacker_news", "github", "youtube"],
+            })
+        return result
+
+
+def test_expansion_reserves_distinct_relevant_sources_for_later_questions():
+    sources = [
+        source("hacker_news"), {**source("paid"), "cost": "paid"},
+        {**source("restricted"), "auth_required": True}, {**source("arxiv"), "type": "official"},
+        source("host_web_search"), source("github"), source("devto"), source("lemmy"),
+        source("stack_overflow"), source("youtube"),
+    ]
+    model = ComplementaryQuestions()
+    _, report, calls, _ = execute(model, lambda *_: [], sources=sources, research_rounds=3)
+    first = report["rounds"][0]["routes"]
+    assert len(first) == 6
+    assert {r["source"] for r in first} == {
+        "hacker_news", "github", "devto", "lemmy", "youtube", "stack_overflow",
+    }
+    assert ("youtube", "AI product alternatives", "en") in calls
+    assert ("devto", "AI product discussion", "en") in calls
+    assert sum(task == "research_planning" for task, _ in model.tasks) == 1
+
+
+def test_repeated_planner_choice_yields_to_a_matching_unused_source_in_expanded_run():
+    class SamePreference(ComplementaryQuestions):
+        def complete_structured(self, *, task, payload, response_schema):
+            result = super().complete_structured(task=task, payload=payload, response_schema=response_schema)
+            if task == "research_planning":
+                for question in result.payload["subquestions"]:
+                    question["preferred_sources"] = ["hacker_news"]
+            return result
+
+    names = ["hacker_news", "devto", "lemmy", "stack_overflow", "reddit", "youtube"]
+    _, _, calls, _ = execute(SamePreference(), lambda *_: [], sources=[source(n) for n in names],
+                             research_rounds=3)
+    assert [call[0] for call in calls] == names
+    assert calls[1][1] == "AI product alternatives"
+    _, _, restricted, _ = execute(SamePreference(), lambda *_: [], sources=[source("hacker_news")],
+                                  research_rounds=3)
+    assert [call[0] for call in restricted] == ["hacker_news", "hacker_news"]
+
+
+def test_recovery_spends_the_only_host_query_on_first_requested_platform():
+    class TwoPlatforms(ScriptedModel):
+        def complete_structured(self, *, task, payload, response_schema):
+            result = super().complete_structured(task=task, payload=payload, response_schema=response_schema)
+            if task == "research_planning":
+                result.payload["subquestions"][0]["preferred_sources"] = ["youtube", "reddit"]
+            return result
+
+    _, _, calls, _ = execute(TwoPlatforms(initial="AI Video SDK"), lambda *_: [], sources=[
+        source("reddit"), source("youtube"), source("host_web_search", max_queries=1),
+    ])
+    assert [query for name, query, _ in calls if name == "host_web_search"] == [
+        "site:youtube.com AI Video SDK",
+    ]
+
+
+@pytest.mark.parametrize("restriction", [{"cost": "paid"}, {"auth_required": True}])
+def test_recovery_never_auto_selects_metered_or_restricted_host(restriction):
+    _, _, calls, _ = execute(ScriptedModel(planned_source="reddit"), lambda *_: [], sources=[
+        source("reddit"), {**source("host_web_search"), **restriction},
+    ])
+    assert [call[0] for call in calls] == ["reddit"]
+
+
+def test_host_sample_keeps_other_publishing_platforms_before_repeats():
+    from sourceglint.pipeline.adaptive import ASSESSMENT_SAMPLE, AdaptiveResearch
+
+    model = ScriptedModel()
+    run = AdaptiveResearch(model, {"topic": "AI", "languages": ["en"], "time_window": {"days": 30}},
+                           [source("host_web_search")])
+    run.prepare([])
+    evidence = [{"source": "host_web_search", "evidence_id": str(i), "url": f"https://reddit.com/r/ai/{i}"}
+                for i in range(ASSESSMENT_SAMPLE)]
+    evidence.append({"source": "host_web_search", "evidence_id": "other", "url": "https://youtu.be/abc"})
+    run.assess(evidence, blocked=set(), host_gaps=[], allow_search=False)
+    sample = next(payload["evidence"] for task, payload in model.tasks if task == "research_coverage")
+    assert len(sample) == ASSESSMENT_SAMPLE
+    assert [row["platform"] for row in sample[:2]] == ["Reddit", "YouTube"]
+
+
 def test_diagnostics_record_runtime_and_route_coverage():
     result, _, _, _ = execute(ScriptedModel(), lambda *_: [observation()])
     performance = result.diagnostics["performance"]
@@ -817,13 +908,14 @@ def test_missing_platform_recovers_even_after_another_platform_succeeds(platform
     assert len(ledger) == 2
 
 
-def test_empty_native_route_respects_round_limit_and_scoped_inputs():
+@pytest.mark.parametrize("rounds", [1, 3])
+def test_empty_native_route_respects_round_limit_and_scoped_inputs(rounds):
     def reply(name, request):
         assert request["subreddits"] == ["example"]
         return []
 
     _, _, calls, _ = execute(
-        ScriptedModel(planned_source="reddit"), reply, research_rounds=1,
+        ScriptedModel(planned_source="reddit"), reply, research_rounds=rounds,
         source_inputs={"reddit": {"subreddits": ["example"]}},
         sources=[source("reddit"), source("host_web_search")],
     )

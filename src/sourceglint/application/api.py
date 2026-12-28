@@ -251,7 +251,7 @@ def run_sourceglint(
         research_deadline = started + research_seconds
     adaptive_run = AdaptiveResearch(
         model, plan, source_list, budget=budget, opportunities=opportunities,
-        deadline=research_deadline,
+        deadline=research_deadline, scoped_sources=tuple(source_inputs or ()),
     ) if budget else None
 
     # 3) Run the full engine.

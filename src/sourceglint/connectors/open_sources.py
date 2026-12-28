@@ -22,6 +22,7 @@ from ..pipeline.adapters import (
     AdapterUnavailable,
     RawSourceResult,
 )
+from ._deep import subject_present
 from ._http import (
     HttpClient,
     HttpPermanentError,
@@ -551,11 +552,12 @@ class ArxivAdapter:
         query = _query(request, self.source_name)
         expression = f'all:"{query}"'
         limit = _limit(request, self.max_per_query)
-        start = _date_start(plan, request)
-        end = _as_of(request)
-        if start and end:
+        bounds = search_bounds(plan, request)
+        if bounds:
+            start, end = bounds
             expression += f" AND submittedDate:[{start.strftime('%Y%m%d%H%M')} TO {end.strftime('%Y%m%d%H%M')}]"
-        params = {"search_query": expression, "start": 0, "max_results": limit, "sortBy": "submittedDate", "sortOrder": "descending"}
+        params = {"search_query": expression, "start": 0, "max_results": min(2 * limit, 40),
+                  "sortBy": "submittedDate", "sortOrder": "descending"}
         response = _get(self.http_client, self.source_name, f"https://export.arxiv.org/api/query?{urlencode(params)}")
         try:
             root = ElementTree.fromstring(response.body)
@@ -580,6 +582,7 @@ class ArxivAdapter:
             seen.add(base_id)
             authors = [x.findtext("a:name", default="", namespaces=ns) for x in entry.findall("a:author", ns)]
             summary = " ".join((entry.findtext("a:summary", default="", namespaces=ns) or title).split())
+            category = entry.find("{http://arxiv.org/schemas/atom}primary_category")
             out.append(RawSourceResult(
                 source=self.source_name, source_type="page", source_native_id=native_id,
                 url=native_url.replace("http://", "https://"), title=title, text=summary,
@@ -589,12 +592,11 @@ class ArxivAdapter:
                 raw_metadata={
                     "version": native_id[len(base_id):] or "v1",
                     "updated_at": updated,
-                    "primary_category": entry.findtext(
-                        "{http://arxiv.org/schemas/atom}primary_category", default=""
-                    ),
+                    "primary_category": category.get("term", "") if category is not None else "",
                     "date_semantics": "first_submission",
                 },
             ))
-            if len(out) == limit:
-                break
-        return out
+        # A paper may only mention the tool used in its methods. Surface
+        # papers about the topic first, keeping recency order within each tier.
+        out.sort(key=lambda row: not subject_present({"title": row.title}, query))
+        return out[:limit]

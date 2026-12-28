@@ -33,7 +33,6 @@ Adapter shape (Phase 4 §9):
 from __future__ import annotations
 
 import json
-from typing import Any, Mapping
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -124,6 +123,69 @@ def test_no_token_uses_public_rss_route():
     assert out[0].raw_metadata["route"] == "public_rss"
     assert out[0].engagement == {}
     assert "search.rss" in cap.calls[0]["url"]
+
+
+def test_scoped_rss_checks_post_community_and_uses_original_publish_date():
+    atom = '<feed xmlns="http://www.w3.org/2005/Atom">' + "".join(
+        f'''<entry><title>AI meeting assistant</title><category term="{category}"/>
+        <link href="https://www.reddit.com/r/{community}/comments/{pid}/post/"/>
+        <updated>2026-09-05T10:00:00Z</updated><published>2025-05-01T11:00:00Z</published></entry>'''
+        for pid, community, category in [("bad", "outside", "SaaS"), ("wrong", "SaaS", "other"),
+                                         ("good", "SaaS", "saas")]
+    ) + '</feed>'
+    cap = _ScriptedHttpClient([("form", atom, 200)])
+    rows = RedditAdapter(http_client=cap, allow_keyless_rss=True).retrieve(
+        _plan(), _request(subreddits=["r/SaaS", "saas", "AI"], limit=1))
+    url = urlparse(cap.calls[0]["url"])
+    assert url.path.casefold() == "/r/saas+ai/search.rss"
+    assert parse_qs(url.query)["restrict_sr"] == ["on"]
+    assert [(r.source_native_id, r.published_at) for r in rows] == [("t3_good", "2025-05-01T11:00:00Z")]
+
+
+def test_scoped_oauth_returns_the_requested_discussion_not_an_external_link():
+    children = [{"kind": "t3", "data": {
+        "name": "t3_" + community, "title": "AI meeting assistant", "subreddit": community,
+        "permalink": f"/r/{community}/comments/abc123/post/", "created_utc": 1757000000,
+        "url": "https://example.org/repost",
+    }} for community in ("Other", "SaaS")]
+    cap = _ScriptedHttpClient([("json", {"access_token": "test"}, 200),
+                               ("json", {"data": {"children": children}}, 200)])
+    rows = RedditAdapter(http_client=cap, client_id="cid", client_secret="test").retrieve(
+        _plan(), _request(subreddits=["SaaS"]))
+    url = urlparse(cap.calls[1]["url"])
+    assert url.path.casefold() == "/r/saas/search"
+    assert parse_qs(url.query)["restrict_sr"] == ["on"]
+    assert [r.url for r in rows] == ["https://www.reddit.com/r/SaaS/comments/abc123/post/"]
+
+
+@pytest.mark.parametrize("invalid", [["foo/bar"], ["saas", "foo+other"], ["all"], [], "saas"])
+def test_invalid_subreddit_cannot_turn_into_a_site_wide_query(invalid):
+    cap = _ScriptedHttpClient([])
+    with pytest.raises(AdapterInvalidResponse):
+        RedditAdapter(http_client=cap, allow_keyless_rss=True, include_archive=True).retrieve(
+            _plan(), _request(subreddits=invalid))
+    assert not cap.calls
+
+
+def test_explicit_archive_scope_skips_discovery_and_rejects_mismatched_posts_and_comments():
+    from sourceglint.connectors._deep import reddit_archive
+    from sourceglint.pipeline.adapters import RawSourceResult
+
+    post = {"id": "abc", "title": "AI meeting assistant", "created_utc": 1757000000,
+            "permalink": "/r/SaaS/comments/abc/post/"}
+    comment = {"id": "a1", "created_utc": 1757000000, "link_id": "t3_abc", "body": "Tried it."}
+    cap = _ScriptedHttpClient([
+        ("json", {"data": [post, {**post, "id": "bad", "permalink": "/r/Other/comments/bad/post/"}]}, 200),
+        ("json", {"data": [comment, {**comment, "id": "a2", "subreddit": "Other"},
+                            {**comment, "id": "a3", "link_id": "t3_other"}]}, 200),
+    ])
+    parent = RawSourceResult("reddit", "post", "t3_wrong", "https://reddit.com/r/Other/comments/wrong/",
+                             "AI meeting assistant", "Tried it.", published_at="2025-09-02T00:00:00Z")
+    rows = reddit_archive(cap, "AI meeting assistant", {}, {"subreddits": ["r/SaaS"]}, [parent], [])
+    urls = [urlparse(c["url"]) for c in cap.calls]
+    assert [url.path for url in urls] == ["/api/posts/search", "/api/comments/search"]
+    assert parse_qs(urls[0].query)["subreddit"][0].casefold() == "saas"
+    assert [r.source_native_id for r in rows] == ["t3_abc", "t1_a1"]
 
 
 def test_empty_string_credentials_also_use_rss():
@@ -270,6 +332,7 @@ def test_search_request_includes_bearer_token():
     auth = search_call["headers"].get("Authorization") or search_call["headers"].get("authorization")
     assert auth == "Bearer the-bearer"
     parsed = urlparse(search_call["url"])
+    assert search_call["url"].startswith(REDDIT_SEARCH_URL + "?")
     assert parsed.netloc.startswith("oauth.reddit.com")
     qs = parse_qs(parsed.query)
     assert qs["q"] == ["meeting transcription"]
@@ -316,18 +379,9 @@ def test_search_timeout_maps_to_adapter_timeout():
 def test_search_malformed_json_raises_invalid_response():
     cap = _ScriptedHttpClient([
         ("form", json.dumps({"access_token": "b", "expires_in": 3600}), 200),
-        ("text", "not json", 200),  # uses 'text' branch
+        ("form", "not json", 200),
     ])
-    # Need a body that's not JSON
-    class _BadClient(_ScriptedHttpClient):
-        def request(self, url, *, headers=None, timeout=15.0, method="GET", form_data=None):
-            self.calls.append({"url": url, "headers": dict(headers or {}), "timeout": timeout})
-            if "access_token" in url:
-                return HttpResponse(status=200, body=json.dumps({"access_token": "b", "expires_in": 3600}).encode("utf-8"), url=url)
-            return HttpResponse(status=200, body=b"not json", url=url)
-
-    cap2 = _BadClient([])
-    adapter = RedditAdapter(http_client=cap2, client_id="cid", client_secret="csec")
+    adapter = RedditAdapter(http_client=cap, client_id="cid", client_secret="csec")
     with pytest.raises(AdapterInvalidResponse):
         adapter.retrieve(plan=_plan(), request=_request())
 

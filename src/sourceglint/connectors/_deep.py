@@ -328,19 +328,25 @@ def issue_results(client, query, plan, request, headers, limitations, limit=20):
             )
             continue
         candidates = [
-            x
-            for x in rows
+            x for x in rows
             if isinstance(x, dict) and in_window(str(x.get("created_at") or ""), bounds)
+            and str(x.get("body") or "").strip()
+            and str(x.get("html_url") or "").startswith(parent.url + "#issuecomment-")
         ]
-        candidates.sort(
-            key=lambda x: int((x.get("reactions") or {}).get("total_count") or 0),
-            reverse=True,
-        )
+        if len(candidates) > 5:
+            # Quiet follow-ups often narrow a popular report. Reserve room for
+            # the reporter's last reply and the latest update on this page.
+            candidates.sort(key=lambda x: str(x["created_at"]), reverse=True)
+            reporter = next((x for x in candidates if parent.author
+                             and (x.get("user") or {}).get("login") == parent.author), None)
+            latest = candidates[0]
+            candidates.sort(key=lambda x: (
+                x is reporter or x is latest,
+                int((x.get("reactions") or {}).get("total_count") or 0),
+            ), reverse=True)
         for row in candidates[:5]:
             body = str(row.get("body") or "")
             comment_url = str(row.get("html_url") or "")
-            if not body or not comment_url.startswith(parent.url + "#issuecomment-"):
-                continue
             out.append(
                 replace(
                     parent,
@@ -413,6 +419,9 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
     # Optional enrichment has multiple bounded lanes; repeated retries per lane
     # would multiply latency and load without improving an unavailable archive.
     from ._http import StdlibHttpClient
+    from .reddit import _in_subreddits, _subreddit_scope
+
+    scope = _subreddit_scope(request)
     if isinstance(client, StdlibHttpClient):
         client = replace(client, max_attempts=1)
     bounds = search_bounds(plan, request)
@@ -420,11 +429,12 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
         x
         for x in parents
         if in_window(x.published_at, bounds)
+        and _in_subreddits(x.url, x.raw_metadata.get("subreddit"), scope)
         and subject_present({"title": x.title, "body": x.text,
                              "html_url": str(x.raw_metadata.get("subreddit") or "")}, query)
     ]
-    # Observed/explicit communities take priority over inferred names.
-    communities = list(request.get("subreddits") or [])
+    # Explicit communities are a hard boundary, including during discovery.
+    communities = list(scope)
     observed = [str(x.raw_metadata.get("subreddit") or "") for x in parents]
     # A migration query names an action before the product. Deriving archive
     # communities from those verbs turns "switched from Linear" into r/switched.
@@ -439,7 +449,7 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
         str(name) for name in plan.get("research_objects", ())
         if migration and str(name).casefold().startswith(migration[1].casefold() + " ")
     ]
-    for prefix in prefixes[:2]:
+    for prefix in (() if scope else prefixes[:2]):
         if not prefix:
             continue
         try:
@@ -465,9 +475,10 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
                     communities.append(name)
         except Exception as exc:
             limitations.append(f"Reddit community discovery unavailable: {type(exc).__name__}")
-    communities += observed
-    if not migration:
-        communities += prefixes
+    if not scope:
+        communities += observed
+        if not migration:
+            communities += prefixes
     candidates = {}
     for name in communities:
         if isinstance(name, str) and re.fullmatch(r"(?:r/)?[A-Za-z0-9_]{2,32}", name):
@@ -482,11 +493,11 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
             "Reddit public archive search skipped: no community name could be derived "
             "from the query (names need Latin keywords of 2-32 characters)"
         )
-    explicit = {str(x).removeprefix("r/").casefold() for x in request.get("subreddits", [])}
     entity = "".join(words[:2]).casefold()
     first = words[0].casefold() if words else ""
-    communities = sorted(candidates.values(), key=lambda name: (
-        name.casefold() not in explicit,
+    if len(scope) > 3:
+        limitations.append("Reddit archive limited to the first three requested communities")
+    communities = list(scope[:3]) if scope else sorted(candidates.values(), key=lambda name: (
         name.casefold() != entity,
         name.casefold() != first,
         not name.casefold().startswith(first),
@@ -551,6 +562,7 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
                 not pid
                 or not in_window(date, bounds)
                 or not permalink.startswith("/r/")
+                or (scope and not _in_subreddits(permalink, row.get("subreddit"), (community,)))
                 or row.get("author") in ("[deleted]", "[removed]")
             ):
                 continue
@@ -638,6 +650,10 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
             for x in rows
             if isinstance(x, dict)
             and in_window(epoch(x.get("created_utc")), bounds)
+            and (not scope or (
+                str(x.get("link_id") or pid).removeprefix("t3_") == pid
+                and _in_subreddits(str(x.get("permalink") or parent.url), x.get("subreddit"), scope)
+            ))
             and x.get("body") not in (None, "", "[deleted]", "[removed]")
             and str(x.get("author") or "").casefold() != "automoderator"
         ]

@@ -111,7 +111,7 @@ def select_host_search_targets(
     Exclude a direct source only when the caller explicitly reports it covered
     in this run. Catalog readiness alone is not evidence of execution; the
     first-run host-only profile must retain Reddit, HN and GitHub fallback.
-    At most two targets per family are selected before a second fill pass.
+    Prefer original sources and one target per family before filling extra slots.
     """
     if budget <= 0:
         return []
@@ -132,22 +132,37 @@ def select_host_search_targets(
             continue
         candidates.append(target)
 
-    candidates.sort(
-        key=lambda item: (
-            -(item.priority + (10 if market != "global" and market in item.markets else 0)),
+    def rank(item: SourceTarget):
+        local = market != "global" and market in item.markets
+        roles = item.evidence_roles
+        # The host already has a search engine. Spend scarce suggestions on
+        # original sites, especially local authors for voice-of-customer work.
+        return (
+            roles == ("discovery",),
+            mode == "voc" and "user_feedback" not in roles,
+            mode == "voc" and not (local and "community_discussion" in roles),
+            language not in item.languages,
+            -(item.priority + (10 if local else 0)),
             item.name,
         )
-    )
+
+    candidates.sort(key=rank)
+    # Include a release or change source even in a three-target trend query.
+    if mode in {"trend", "launch", "competitor"} and budget >= 2:
+        change = next((t for t in candidates if {"launch", "official_change"}.intersection(t.evidence_roles)), None)
+        if change and change is not candidates[0]:
+            candidates.remove(change)
+            candidates.insert(1, change)
 
     selected: list[SourceTarget] = []
-    family_counts: dict[str, int] = {}
+    families: set[str] = set()
     selected_names: set[str] = set()
     for target in candidates:
-        if family_counts.get(target.family, 0) >= 2:
+        if target.family in families:
             continue
         selected.append(target)
         selected_names.add(target.name)
-        family_counts[target.family] = family_counts.get(target.family, 0) + 1
+        families.add(target.family)
         if len(selected) >= budget:
             return selected
 

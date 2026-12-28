@@ -1,8 +1,33 @@
 # 宿主研究示例 · Research with the host
 
-这三道题使用同一份 [FirstHint 指引](../../SKILL.md)，各在独立会话中执行一次，用户洞察另有一次追问。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
+下方原有三道题使用同一份 [FirstHint 指引](../../SKILL.md)，各在独立会话中执行一次，用户洞察另有一次追问。下文按报告格式整理，保留了原问题的时间范围和结论边界。前两题打开公开原文，第三题只使用给定材料。三题都没有运行 Python 连接器、生成 JSONL 或调用流水线的独立语义校验。它们展示使用方法，不能用于估算速度或胜率。
 
-Three edited examples of the host workflow, each tried once, with one opportunity follow-up. The first two required public web research. None used the Python pipeline. These cases illustrate the output and its limits.
+The original three edited examples of the host workflow, each tried once, with one opportunity follow-up. The first two required public web research. None used the Python pipeline. These cases illustrate the output and its limits.
+
+## 照片迁移 · 0 upload errors, 127 fewer album entries
+
+> 我们做照片迁移工具。看了这条[用户反馈](https://github.com/simulot/immich-go/issues/1014)，团队有人提出优先重写导入器。你怎么看？请结合 2025 年内从 Google Photos 迁移到 Immich 的公开用户经历，判断使用者到底遇到了什么，提出一个最值得先验证的产品机会和停止条件。
+
+**先让用户查清哪些照片需要处理。** 一位用户的上传日志显示零报错，同一相册在两边分别有 620 和 493 张。127 是相册计数差。原作者确认有些照片已经上传却没有归到正确相册，尚未逐项核实全部差异。[GitHub #1014，2025-07-19](https://github.com/simulot/immich-go/issues/1014)
+
+- **用户已经动手解决什么？** 原作者在相册目录中找到了元数据，而媒体文件在其他目录。他自己写脚本把两者配起来，也提醒脚本依赖自己的文件结构。[8 月 14 日追记](https://github.com/simulot/immich-go/issues/1014#issuecomment-3189426821)
+- **重跑能否解决？** 另一位用户的部分照片关联到了回收站里的版本。排除这个问题后仍有差异，换到全新实例也没解决。维护者随后举出了相册目录中只有 JSON、照片在年份目录的例子。[GitHub #932，5 月](https://github.com/simulot/immich-go/issues/932)
+- **相似描述还可能指什么？** 有人后来发现只看了导航栏前三个相册，自建相册其实在，共享照片却没有按原相册归组。[GitHub #677，5 月 20 日](https://github.com/simulot/immich-go/issues/677#issuecomment-2893911578)
+
+**先验证一份只读清单。** 把文件是否存在、相册归属是否保留、哪些项目无法可靠匹配分开。用已知差异的样本比较手工核对和清单核对。若没有节省时间或增加漏报，停止扩展。没有运行用户实验，不能推断故障率、当前版本表现或付费意愿。
+
+### 同题对照 · One paired run
+
+这次补查与下方原始示例分别记录。两次均给出 #1014，限 2025 年公开资料，使用同一 Codex 模型 gpt-6.1-sol、低推理强度、最多 8 次网页操作和 300 秒。实验组在问题前加入完整的 FirstHint 指引。每组各跑一次，均未调用 Python 连接器。下表为编辑归纳，不能推断长期胜率。
+
+| 路径 | 共同判断之外，回答还引用了什么 | 网页操作 | 用时 | 输入含缓存 + 输出 |
+| --- | --- | ---: | ---: | ---: |
+| 直接问 Codex | [家庭共享和手动转移的局限](https://github.com/immich-app/immich/discussions/14477) | 3 | 40.72 秒 | 93,468 + 890 |
+| Codex + FirstHint | [全新实例仍有问题](https://github.com/simulot/immich-go/issues/932)，以及[处理压缩包的不同经验](https://github.com/simulot/immich-go/issues/1157) | 4 | 54.38 秒 | 159,590 + 1,452 |
+
+Both runs advised testing reconciliation before rewriting the importer. The Skill run surfaced a clean-instance reproduction and used more time and tokens. The direct answer covered a family-sharing workflow. Both cited GitHub only. The Hacker News counterexample below belongs to an earlier, separate study.
+
+---
 
 ## 用户洞察 · Did the albums make it across?
 

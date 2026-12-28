@@ -472,3 +472,29 @@ def test_archive_search_stays_quiet_when_the_query_has_latin_keywords():
     limitations = []
     reddit_archive(Client(), "Claude Code 评测", PLAN, {**REQUEST, "query": "Claude Code 评测"}, [], limitations)
     assert not any("skipped" in note for note in limitations)
+
+
+def test_github_quiet_correction_survives_popular_replies_without_expanding_budget():
+    parent = "https://github.com/example/tool/issues/99"
+
+    class Client:
+        def request(self, url, **kwargs):
+            if "/comments?" in url:
+                return response([
+                    {"id": n, "html_url": parent + f"#issuecomment-{n}", "body": f"reply {n}",
+                     "user": {"login": "reporter" if n == 7 else f"reader{n}"},
+                     "created_at": f"2026-09-{10+n}T00:00:00Z" if n < 9 else "2026-10-20T00:00:00Z",
+                     "reactions": {"total_count": 10 if n <= 5 else 0}}
+                    for n in range(1, 10)
+                ])
+            if "search/repositories" in url:
+                return response({"items": []})
+            return response({"items": [{"id": 99, "title": "Claude Code workflows",
+                "html_url": parent, "user": {"login": "reporter"}, "comments": 9,
+                "created_at": "2026-09-10T00:00:00Z"}]})
+
+    rows = issue_results(Client(), REQUEST["query"], PLAN, REQUEST, {}, [])
+    replies = [r.text for r in rows if r.source_type == "comment"]
+    assert len(replies) == 5
+    assert {"reply 7", "reply 8"} <= set(replies)
+    assert "reply 9" not in replies

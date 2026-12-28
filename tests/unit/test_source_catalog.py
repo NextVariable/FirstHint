@@ -63,3 +63,21 @@ def test_zero_budget_selects_nothing():
         language="en",
         budget=0,
     ) == []
+
+
+def test_small_budget_reaches_local_accounts_not_just_launch_pages():
+    targets = select_host_search_targets(
+        load_source_catalog(), mode="voc", market="jp", language="ja", budget=3,
+    )
+    assert any(t.name in {"note_jp", "zenn", "qiita"} for t in targets)
+    assert all("user_feedback" in t.evidence_roles for t in targets)
+    assert len({t.family for t in targets}) == 3
+
+
+def test_target_slots_favor_originals_and_specific_sites_over_the_search_engine():
+    targets = select_host_search_targets(
+        load_source_catalog(), mode="trend", market="global", language="en", budget=3,
+    )
+    assert "google_web" not in {t.name for t in targets}
+    assert any("launch" in t.evidence_roles for t in targets)
+    assert any("community_discussion" in t.evidence_roles for t in targets)
