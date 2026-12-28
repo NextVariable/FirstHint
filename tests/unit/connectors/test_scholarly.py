@@ -100,3 +100,20 @@ def test_openalex_anonymous_call_does_not_paginate_or_send_a_key():
     assert len(http.calls) == 1
     assert "api_key" not in http.calls[0]
     assert "cursor" not in http.calls[0]
+
+
+def test_historical_queries_honor_the_requested_end_and_rank_openalex_by_relevance():
+    from sourceglint.connectors.scholarly import PubMedAdapter
+
+    plan = {"time_window": {"start": "2025-02-01T00:00:00Z", "end": "2025-03-01T12:00:00Z"}}
+    for adapter, payload in (
+        (OpenAlexAdapter, {"results": []}),
+        (CrossrefAdapter, {"message": {"items": []}}),
+        (PubMedAdapter, {"esearchresult": {"idlist": []}}),
+    ):
+        http = StubHttp(payload)
+        adapter(http_client=http).retrieve(plan, REQUEST)
+        url = unquote(http.calls[0])
+        assert "2025-02-01" in url and "2025-03-01" in url
+        if adapter is OpenAlexAdapter:
+            assert "sort=relevance_score:desc" in url

@@ -16,9 +16,9 @@ from urllib.parse import urlencode
 
 from ..pipeline.adapters import RawSourceResult
 from ._http import HttpClient, StdlibHttpClient
+from ._recency import search_bounds
 from .open_sources import (
     _as_of,
-    _date_start,
     _integer,
     _json,
     _limit,
@@ -81,8 +81,7 @@ class CrossrefAdapter:
     def retrieve(self, plan: Mapping[str, object], request: Mapping[str, object]) -> list[RawSourceResult]:
         query = _query(request, self.source_name)
         limit = _limit(request, self.max_per_query)
-        start = _date_start(plan, request)
-        end = _as_of(request)
+        start, end = search_bounds(plan, request) or (None, _as_of(request))
         params: dict[str, object] = {
             "query.bibliographic": query,
             "rows": limit,
@@ -192,8 +191,7 @@ class OpenAlexAdapter:
     def retrieve(self, plan: Mapping[str, object], request: Mapping[str, object]) -> list[RawSourceResult]:
         query = _query(request, self.source_name)
         limit = _limit(request, self.max_per_query)
-        start = _date_start(plan, request)
-        end = _as_of(request)
+        start, end = search_bounds(plan, request) or (None, _as_of(request))
         filters = []
         if start is not None:
             filters.append(f"from_publication_date:{start.strftime('%Y-%m-%d')}")
@@ -206,7 +204,8 @@ class OpenAlexAdapter:
             params: dict[str, object] = {
                 "search": query,
                 "per-page": min(limit, 50),
-                "sort": "publication_date:desc",
+                # Recency is already bounded. Rank matches before taking a single public page.
+                "sort": "relevance_score:desc",
             }
             if filters:
                 params["filter"] = ",".join(filters)
@@ -345,12 +344,13 @@ class PubMedAdapter:
             "db": "pubmed", "term": query, "retmode": "json",
             "retmax": min(limit, 50), "sort": "date",
         }
-        start = _date_start(plan, request)
-        if start is not None:
+        bounds = search_bounds(plan, request)
+        if bounds:
+            start, end = bounds
             params.update({
                 "datetype": "pdat",
                 "mindate": start.strftime("%Y-%m-%d"),
-                "maxdate": date_type.today().strftime("%Y-%m-%d"),
+                "maxdate": end.strftime("%Y-%m-%d"),
             })
         search = _json(self.http_client, self.source_name,
                        f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?{urlencode(params)}")
