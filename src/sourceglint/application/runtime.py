@@ -321,6 +321,9 @@ def default_adapter_factory(
     if registry_adapter is not None:
         return registry_adapter()
 
+    if name in {"v2ex", "juejin"}:
+        from ..connectors.cn_developers import JuejinAdapter, V2EXAdapter
+        return V2EXAdapter() if name == "v2ex" else JuejinAdapter()
     if name == "zenn":
         return ZennSearchAdapter()
     if name == "note":

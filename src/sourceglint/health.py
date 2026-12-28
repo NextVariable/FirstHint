@@ -23,7 +23,7 @@ CONNECTORS = {
     "semantic_scholar", "sspai", "steam", "stocktwits", "techmeme",
     "telegram", "threads", "tiktok", "trustpilot", "truthsocial", "world_bank",
     "product_hunt", "stack_overflow", "x", "xiaohongshu", "youtube", "zenodo",
-    "zenn",
+    "juejin", "v2ex", "zenn",
 }
 
 

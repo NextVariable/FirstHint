@@ -39,7 +39,10 @@ Use the platform where the work happens. For developer tools, pair release
 notes with GitHub issue replies and HN or Stack Overflow. For consumer products,
 pair store reviews with creator or support threads. For a local market, search
 local accounts in their own words (e.g. note, Qiita or Zenn in Japan) alongside
-local product docs. Trace a workaround to its limits before inferring a gap.
+local product docs. For Chinese developer questions, look for specific problems
+and fixes on V2EX and Juejin. Verify the original post before citing a search
+abstract as user testimony. For a failed community search, try another allowed
+source while there is still time to answer. Trace a workaround to its limits before inferring a gap.
 Choose relevant platforms, not a fixed list. If results cluster on one platform, use
 a remaining search on another before concluding. Respect single-source requests,
 exclude mirrors and never widen the time window to fill a quota.

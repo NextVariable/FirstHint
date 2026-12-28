@@ -418,12 +418,25 @@ def date_reddit_threads(client, candidates, plan, request):
 def reddit_archive(client, query, plan, request, parents, limitations, limit=20):
     # Optional enrichment has multiple bounded lanes; repeated retries per lane
     # would multiply latency and load without improving an unavailable archive.
-    from ._http import StdlibHttpClient
+    from threading import Event
+    from ._http import HttpTimeoutError, HttpTransientError, StdlibHttpClient
     from .reddit import _in_subreddits, _subreddit_scope
 
     scope = _subreddit_scope(request)
     if isinstance(client, StdlibHttpClient):
         client = replace(client, max_attempts=1)
+    # All archive endpoints share one service. A redirect loop, outage or
+    # refusal must not consume every time slice and the host recovery window.
+    stopped = Event()
+
+    def failure(exc):
+        status = getattr(exc, "status", None)
+        reason = f"HTTP {status}" if status else type(exc).__name__
+        if status in {301, 302, 401, 403, 429} or isinstance(exc, (HttpTimeoutError, HttpTransientError, TimeoutError)):
+            stopped.set()
+            return f"{reason}, further archive requests stopped"
+        return reason
+
     bounds = search_bounds(plan, request)
     parents = [
         x
@@ -474,7 +487,9 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
                 if name.casefold().startswith(prefix.casefold()) and verified_context:
                     communities.append(name)
         except Exception as exc:
-            limitations.append(f"Reddit community discovery unavailable: {type(exc).__name__}")
+            limitations.append(f"Reddit community discovery unavailable: {failure(exc)}")
+            if stopped.is_set():
+                return parents[:limit]
     if not scope:
         communities += observed
         if not migration:
@@ -510,10 +525,12 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
     if bounds:
         step = (bounds[1] - bounds[0]) / 4
         windows = [(bounds[0] + step * i, bounds[0] + step * (i + 1)) for i in range(4)]
-    jobs = [(community, window) for community in communities for window in windows]
+    jobs = [(community, window) for window in reversed(windows) for community in communities]
 
     def fetch_listing(job):
         community, window = job
+        if stopped.is_set():
+            return None
         params = {"subreddit": community, "limit": min(100, max(20, limit * 2)), "sort": "desc"}
         # A topic's dedicated community supplies entity context. Broad
         # communities need server-side keyword filtering before pagination.
@@ -529,7 +546,7 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
             except Exception as exc:
                 # The archive reports expensive keyword-search timeouts as
                 # HTTP 422. A bounded time-stratum listing is still usable.
-                if getattr(exc, "status", None) != 422 or "query" not in params:
+                if stopped.is_set() or getattr(exc, "status", None) != 422 or "query" not in params:
                     raise
                 params.pop("query")
                 payload = client.request(ARCHIVE + "/posts/search?" + urlencode(params), timeout=10).json()
@@ -538,12 +555,12 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
                 raise ValueError("missing data")
             return community, payload, None
         except Exception as exc:
-            return community, {}, type(exc).__name__
+            return community, {}, failure(exc)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         pages = [future.result() for future in
                  [pool.submit(copy_context().run, fetch_listing, job) for job in jobs]]
-    for community, payload, error in pages:
+    for community, payload, error in filter(None, pages):
         if error:
             limitations.append(f"Reddit public archive search r/{community}: {error}")
             if not isinstance(payload.get("data"), list):
@@ -626,6 +643,8 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
         limitations.append("Reddit discovery has empty time strata; month-wide coverage is incomplete")
     # An archive is one observation route, not independent corroboration.
     for parent in output.copy()[:5]:
+        if stopped.is_set():
+            break
         pid = parent.source_native_id.removeprefix("t3_")
         params = {"link_id": pid, "limit": 50, "sort": "desc"}
         if bounds:
@@ -642,7 +661,7 @@ def reddit_archive(client, query, plan, request, parents, limitations, limit=20)
                 raise ValueError("missing comments data")
         except Exception as exc:
             limitations.append(
-                f"Reddit archive comments incomplete for {parent.url}: {type(exc).__name__}"
+                f"Reddit archive comments incomplete for {parent.url}: {failure(exc)}"
             )
             continue
         candidates = [

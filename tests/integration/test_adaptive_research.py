@@ -931,7 +931,7 @@ def test_expanded_public_profile_resolves_without_credentials():
 
     available = {r["source"] for r in build_report()["sources"] if r["connector_implemented"]}
     entries = load_registry(path=data_path("config", "sources-expanded.yaml")).entries
-    assert {"patents", "reddit", "youtube", "techmeme", "note", "app_store"} <= {e.name for e in entries}
+    assert {"patents", "reddit", "youtube", "techmeme", "note", "app_store", "juejin", "v2ex"} <= {e.name for e in entries}
     for entry in entries:
         assert entry.enabled and entry.cost == "free" and not entry.auth_required
         assert entry.max_queries_per_run == 1

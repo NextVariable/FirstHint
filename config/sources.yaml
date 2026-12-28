@@ -916,3 +916,31 @@
   languages: [en]
   cache_ttl: 3600
   max_queries_per_run: 1
+
+- name: juejin
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 72
+  capabilities: [search]
+  rate_limit: { rpm: 10 }
+  markets: [global, cn]
+  languages: [zh, en]
+  cache_ttl: 900
+  max_queries_per_run: 1
+
+- name: v2ex
+  enabled: false
+  type: community
+  cost: free
+  auth_required: false
+  credentials: []
+  priority: 72
+  capabilities: [search]
+  rate_limit: { rpm: 10 }
+  markets: [global, cn]
+  languages: [zh, en]
+  cache_ttl: 900
+  max_queries_per_run: 1

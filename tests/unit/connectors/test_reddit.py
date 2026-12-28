@@ -240,6 +240,36 @@ def test_keyless_rss_404_preserves_archive_fallback_and_records_limitation():
     assert any("Reddit RSS unavailable" in item for item in adapter.limitations)
 
 
+@pytest.mark.parametrize("failure", [
+    HttpPermanentError(301, "archive"), HttpTransientError(500, "archive"),
+    HttpTransientError(429, "archive"), HttpTimeoutError("archive", 10),
+])
+def test_archive_outage_stops_fanout_and_keeps_public_feed_evidence(failure):
+    feed = """<feed xmlns="http://www.w3.org/2005/Atom"><entry>
+      <title>AI meeting assistant feedback</title>
+      <link href="https://www.reddit.com/r/SaaS/comments/abc123/example/" />
+      <published>2026-09-05T10:00:00Z</published>
+    </entry></feed>"""
+    cap = _ScriptedHttpClient([("form", feed, 200), ("raise", failure, None)])
+    adapter = RedditAdapter(http_client=cap, allow_keyless_rss=True, include_archive=True)
+    rows = adapter.retrieve(_plan(), _request())
+    assert [row.source_native_id for row in rows] == ["t3_abc123"]
+    assert len(cap.calls) == 2
+    assert any("archive" in item.lower() and "stopped" in item for item in adapter.limitations)
+
+
+def test_scoped_archive_outage_stops_after_inflight_listings():
+    cap = _ScriptedHttpClient([
+        ("raise", HttpPermanentError(404, "feed"), None),
+        ("raise", HttpTransientError(500, "archive"), None),
+        ("raise", HttpTransientError(500, "archive"), None),
+    ])
+    adapter = RedditAdapter(http_client=cap, allow_keyless_rss=True, include_archive=True)
+    assert adapter.retrieve(_plan(), _request(subreddits=["SaaS", "AI"])) == []
+    assert 2 <= len(cap.calls) <= 3
+    assert any("HTTP 500" in item for item in adapter.limitations)
+
+
 def test_keyless_rss_must_be_enabled_by_host():
     cap = _ScriptedHttpClient([])
     with pytest.raises(AdapterAuthMissing):
