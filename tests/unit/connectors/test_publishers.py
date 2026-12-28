@@ -173,3 +173,21 @@ def test_note_keeps_original_when_pagination_fails_and_detail_turns_paid():
     assert rows[0].text == "AI"
     assert len(http.calls) == 3
     assert len(adapter.limitations) == 2
+
+
+def test_historical_search_skips_revised_articles_and_checks_detail_too():
+    hit = {"id": 1, "path": "/writer/articles/one", "title": "AI", "published_at": "2026-11-18T12:00:00Z"}
+    later = "2026-11-24T09:00:01+09:00"
+    second = {**hit, "path": "/writer/articles/two", "id": 2}
+    third = {**hit, "path": "/writer/articles/three", "id": 3}
+    http = PublicPages(
+        {"articles": [{**hit, "body_updated_at": later}, second, third]},
+        {"article": {**second, "status": "published", "body_updated_at": later, "body_html": "later text"}},
+        {"article": {**third, "status": "published", "body_updated_at": "2026-11-24T09:00:00+09:00",
+                     "body_html": "in scope"}},
+    )
+    adapter = ZennSearchAdapter(http)
+    rows = adapter.retrieve(PLAN, REQUEST)
+    assert [row.text for row in rows] == ["in scope"]
+    assert all("articles/one" not in url for url in http.calls)
+    assert any("cutoff" in msg for msg in adapter.limitations)

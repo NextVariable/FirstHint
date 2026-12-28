@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from html.parser import HTMLParser
 from time import monotonic
 from typing import Mapping
@@ -91,7 +92,12 @@ class _ArticleText(HTMLParser):
             self.parts.append(data)
 
 
-def _excerpt(http, site, item, key):
+def _revised_after_cutoff(item, bounds):
+    updated = _rfc3339(item.get("body_updated_at") or item.get("updated_at"))
+    return bool(bounds and updated and datetime.fromisoformat(updated.replace("Z", "+00:00")) > bounds[1])
+
+
+def _excerpt(http, site, item, key, bounds):
     """Read only the public body matching the search hit's URL, ID and date."""
     zenn = site == "zenn"
     base = "https://zenn.dev/api/articles/" if zenn else "https://note.com/api/v3/notes/"
@@ -111,6 +117,9 @@ def _excerpt(http, site, item, key):
           or not isinstance(article.get("user"), Mapping)
           or article["user"].get("urlname") != item["user"]["urlname"]):
         return ""
+    if _revised_after_cutoff(article, bounds):
+        # The title and preview may have changed too. Discard the whole hit.
+        return None
     markup = article.get("body_html" if zenn else "body")
     if not isinstance(markup, str):
         return ""
@@ -148,6 +157,9 @@ def _articles(http, site, query, bounds, limit, limitations):
                 if not key:
                     continue
                 seen.add(str(item["id"]))
+                if in_window(published, bounds) and _revised_after_cutoff(item, bounds):
+                    limitations.append(f"{site} article revised after cutoff: {key}")
+                    continue
                 (hits if in_window(published, bounds) else outside).append((item, key))
             if not items or not more or sum(_public(item, zenn) for item, _ in hits) >= min(limit, 2):
                 break
@@ -161,9 +173,12 @@ def _articles(http, site, query, bounds, limit, limitations):
             body = ""
             if hits and index < 2 and _public(item, zenn) and remaining_time() > 2:
                 try:
-                    body = _excerpt(http, site, item, key)
+                    body = _excerpt(http, site, item, key, bounds)
                 except (HttpError, ValueError, TimeoutError):
                     pass
+                if body is None:
+                    limitations.append(f"{site} article revised after cutoff: {key}")
+                    continue
                 if not body:
                     limitations.append(f"{site} public body unavailable or unconfirmed for {key}")
             results.append((item, body))
