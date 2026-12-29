@@ -30,14 +30,17 @@ The Japan example is an edited summary of the November 2026 Beta run. [Read the 
 
 ## Get started
 
-For Codex, clone into an unused Skill directory. Keep the full checkout to make optional tools available.
+**1. Install once in your terminal.** Skip this step if FirstHint is already installed.
 
 ```sh
-git clone --branch main --depth 1 \
-  https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
+git clone --depth 1 https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
 ```
 
-Ask your agent to use `$firsthint`. Supply material for a bounded check or use a host with search and page access for discovery. Ordinary research needs no Python setup.
+**2. Paste this into a new Codex chat.** Replace the question with your own. Everyday research uses Codex web access. No server, Python setup or extra API key is required.
+
+```text
+$firsthint Where did AI video creators have to redo work in the last 30 days? Find firsthand posts, workarounds and counterexamples.
+```
 
 - **Check a claim** — paste the sources and specify a cutoff. The Skill checks corrections, independent events and metric definitions within scope.
 - **Investigate a topic** — the host searches relevant platforms, including local-language originals. Expect an answer grouped by finding, with dates, links, counterexamples and gaps. Request a platform breakdown if useful.

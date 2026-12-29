@@ -30,14 +30,17 @@ FirstHint 围绕你提出的问题，跨平台、跨语言查找市场变化、�
 
 ## 开始使用
 
-以 Codex 为例，在未占用的技能目录中保留完整仓库，方便后续按需调用工具。
+**1. 首次安装，在终端运行一行命令。** 已安装可跳过。
 
 ```sh
-git clone --branch main --depth 1 \
-  https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
+git clone --depth 1 https://github.com/NextVariable/FirstHint.git ~/.codex/skills/firsthint
 ```
 
-在对话里调用 `$firsthint`。核对现有材料可以直接贴原文。新研究需要智能体具备搜索与读取网页的能力。日常研究无需先安装 Python 依赖。
+**2. 打开 Codex 新对话，粘贴下面这句话。** 可以把问题换成自己的。日常调研用 Codex 自带的网页搜索和阅读能力，无需部署服务器、安装 Python 或申请额外的 API Key。
+
+```text
+$firsthint 最近 30 天，AI 视频创作者在哪些环节反复返工？找出用户原帖、替代做法和反例。
+```
 
 - **核对材料**　给出原文和截止时间，检查更正、重复披露、独立事件和数据口径。要求只看所给材料时，不扩大检索范围。
 - **跨平台调研**　按问题和当地语言选择来源，先回答，再列日期、原始链接、反例与证据缺口。默认按发现组织，按需分平台对照。
